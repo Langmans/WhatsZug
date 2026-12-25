@@ -142,6 +142,7 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
 
         it("has a button to the end while you scrolled up, with how many are new", function()
             for i = 1, 40 do
+                client:advance(0.6)
                 client:hear("CHAT_MSG_WHISPER", "line " .. i, "Bo")
             end
             client:advance(3)
@@ -157,12 +158,35 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             assert.are.equal(0, Addon:Unread())
         end)
 
+        it("shows what came together as one, unless you want it apart", function()
+            local long = ("a"):rep(230)
+            client:hear("CHAT_MSG_WHISPER", long, "Bo")
+            client:hear("CHAT_MSG_WHISPER", "end", "Bo")
+            client:hear("CHAT_MSG_WHISPER", "next line", "Bo")
+            assert.are.same({ long .. " end\nnext line" }, shown())
+            Addon.db.profile.join = false
+            Addon:ApplySettings()
+            assert.are.same({ long, "end", "next line" }, shown())
+        end)
+
+        it("tells how many whispers a long message takes", function()
+            Addon:OpenTalk("Bo", true)
+            window.entry:SetText("hi")
+            client:run(window.entry, "OnTextChanged")
+            assert.are.equal("", window.parts.text)
+            window.entry:SetText(("word "):rep(110))
+            client:run(window.entry, "OnTextChanged")
+            assert.are.equal("3x", window.parts.text)
+        end)
+
         it("goes to the end when you send", function()
             for i = 1, 40 do
+                client:advance(0.6)
                 client:hear("CHAT_MSG_WHISPER_INFORM", "line " .. i, "Bo")
             end
             local bottom = window.scroll.scroll
             client:run(window.scroll, "OnMouseWheel", 1)
+            client:advance(0.6)
             client:hear("CHAT_MSG_WHISPER_INFORM", "more", "Bo")
             assert.is_true(window.scroll.scroll > bottom)
         end)
@@ -198,6 +222,7 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
         describe("draws a line above what is new", function()
             local function hear(from, to)
                 for i = from, to do
+                    client:advance(0.6)
                     client:hear("CHAT_MSG_WHISPER", "line " .. i, "Bo")
                 end
             end
@@ -303,6 +328,7 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             it("with as many digits as you want", function()
                 Addon.db.profile.open = "never"
                 for i = 1, 100 do
+                    client:advance(0.6)
                     client:hear("CHAT_MSG_WHISPER", "hi " .. i, "Bo")
                     if i == 99 then assert.are.equal("99", balloon().count.text) end
                 end
@@ -393,6 +419,7 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             client.clock = today - 3 * 86400
             client:hear("CHAT_MSG_WHISPER", "first", "Bo")
             client.clock = today - 86400
+            client:advance(0.6)
             client:hear("CHAT_MSG_WHISPER", "second", "Bo")
             client.clock = today
             client:hear("CHAT_MSG_WHISPER_INFORM", "third", "Bo")
@@ -411,12 +438,14 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
 
         it("stays at the newest, unless you scrolled up", function()
             for i = 1, 40 do
+                client:advance(0.6)
                 client:hear("CHAT_MSG_WHISPER", "line " .. i, "Bo")
             end
             local bottom = window.scroll.scroll
             assert.is_true(bottom > 0)
             client:run(window.scroll, "OnMouseWheel", 1)
             local up = window.scroll.scroll
+            client:advance(0.6)
             assert.is_true(up < bottom)
             client:hear("CHAT_MSG_WHISPER", "more", "Bo")
             assert.are.equal(up, window.scroll.scroll)

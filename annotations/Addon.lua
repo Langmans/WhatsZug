@@ -30,6 +30,7 @@
 ---@field showAutomatic boolean
 ---@field readDelay number
 ---@field bubbles boolean
+---@field join boolean
 ---@field fontSize number
 ---@field elvui boolean
 ---@field minimap LibDBIcon.button.DB
@@ -60,6 +61,7 @@
 ---@field text string
 ---@field shown? string as the chat would show it, when that differs
 ---@field automatic? boolean an addon made it
+---@field joined? boolean the rest of the line before it
 
 ---@class AddonTalk
 ---@field name string
@@ -102,6 +104,7 @@
 ---@field readingCount? number how many were new in it then
 ---@field turn number which of those times is the last
 ---@field rule Texture the stroke above "New"
+---@field parts FontString how many whispers what is typed takes
 ---@field jump AddonLabelButton to the end of the conversation
 ---@field minimized? boolean down to its balloon
 ---@field close Button

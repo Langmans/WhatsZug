@@ -9,6 +9,8 @@ local Addon = ns
 local MOST_LINES = 200
 local DAY = 86400
 local FRIEND = "bn:"
+-- Lines no further apart than this are one message, in seconds.
+local TOGETHER = 0.5
 
 -- What a line is.
 ---@enum AddonLineKind
@@ -57,26 +59,38 @@ function Addon:MakeTalk(key)
     return talk
 end
 
+-- When the last line of a conversation came, as GetTime() has it.
+---@type table<string, number>
+local came = {}
+
+---Adds a line. One that comes right after another of the same kind is the rest of it, for a long message is
+---sent as several; what goes on after an automatic whisper is automatic too.
 ---@param key string
 ---@param kind AddonLineKind
 ---@param text string as it was sent
 ---@param shown string? as the chat would show it
 ---@param automatic boolean? an addon made it
 ---@return AddonTalk
+---@return AddonLine
 function Addon:AddLine(key, kind, text, shown, automatic)
     local talk = self:MakeTalk(key)
     local lines = talk.lines
-    local at = time()
-    lines[#lines + 1] = {
+    local at, last = time(), lines[#lines]
+    local near = last and last.kind == kind and kind ~= Addon.kinds.note and GetTime() - (came[key] or 0) <= TOGETHER
+    came[key] = GetTime()
+    if near and kind == Addon.kinds.received and last.automatic then automatic = true end
+    local line = {
         at = at,
         kind = kind,
         text = text,
         shown = shown ~= text and shown or nil,
         automatic = automatic or nil,
+        joined = near and (last.automatic or false) == (automatic or false) or nil,
     }
+    lines[#lines + 1] = line
     if #lines > MOST_LINES then table.remove(lines, 1) end
     if not automatic then talk.last = at end
-    return talk
+    return talk, line
 end
 
 ---Whether a line is to be seen: what addons sent only if the player wants it.
@@ -150,6 +164,7 @@ function Addon:Prune()
 end
 
 function Addon:SetupTalks()
+    wipe(came)
     self:Prune()
     -- Before AceDB takes the defaults, such as empty tables, out of the saved data.
     self.db.RegisterCallback(self, "OnDatabaseShutdown", function()

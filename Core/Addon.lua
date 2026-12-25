@@ -41,6 +41,7 @@ local function Defaults(automatic)
             showAutomatic = false,
             readDelay = 3,
             bubbles = true,
+            join = true,
             fontSize = 12,
             elvui = true,
             minimap = { hide = false },

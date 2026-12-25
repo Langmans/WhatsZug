@@ -96,22 +96,22 @@ local function Keep(event, ...)
     else
         automatic = Addon.IsAutomatic(text)
     end
-    local talk = Addon:AddLine(key, whisper.kind, text, shown, automatic)
+    local talk, line = Addon:AddLine(key, whisper.kind, text, shown, automatic)
     if guid and guid ~= "" then
         local _, class = GetPlayerInfoByGUID(guid)
         talk.class = class or talk.class
     end
-    if not automatic then
+    if not line.automatic then
         local profile = Addon.db.profile
         if sent then
             -- Who answers has read it.
             talk.unread = 0
         else
-            talk.unread = talk.unread + 1
+            if not line.joined then talk.unread = talk.unread + 1 end
             if profile.hide then
                 -- What the chat frame would have done.
                 ChatFrameUtil.SetLastTellTarget(sender, whisper.tell)
-                if profile.sound and not Addon.IsBusy() then PlaySound(SOUNDKIT.TELL_MESSAGE) end
+                if profile.sound and not line.joined and not Addon.IsBusy() then PlaySound(SOUNDKIT.TELL_MESSAGE) end
             end
         end
         Addon:Arrived(key, sent)
@@ -171,19 +171,20 @@ function Addon:Send(key, text)
         return false
     end
     local tag = self.FriendTag(key)
-    if not tag then
-        lastSent = key
-        self.Typed(key)
-        C_ChatInfo.SendChatMessage(text, WHISPER, nil, key)
-        return true
-    end
-    local friend = self.Friend(tag)
-    if not friend then
+    local friend = tag and self.Friend(tag)
+    if tag and not friend then
         self:Print(L.NO_FRIEND:format(self:MakeTalk(key).name))
         return false
     end
-    self.Typed(key)
-    C_BattleNet.SendWhisper(friend.bnetAccountID, text)
+    if not tag then lastSent = key end
+    for _, part in ipairs(self.Split(text, self.MOST_BYTES)) do
+        self.Typed(key)
+        if friend then
+            C_BattleNet.SendWhisper(friend.bnetAccountID, part)
+        else
+            C_ChatInfo.SendChatMessage(part, WHISPER, nil, key)
+        end
+    end
     return true
 end
 

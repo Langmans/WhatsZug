@@ -4,6 +4,7 @@
     <Script file="Debug.lua"/>
     <Script file="Talks.lua"/>
     <Script file="Automatic.lua"/>
+    <Script file="Split.lua"/>
     <Script file="Chat.lua"/>
     <Script file="Who.lua"/>
     <Script file="Broker.lua"/>

@@ -13,8 +13,8 @@ local ICON = 26
 local MIN_WIDTH, MIN_HEIGHT = 420, 260
 -- How far one turn of the wheel goes in a conversation.
 local WHEEL = 40
--- The most bytes the game takes in a whisper, and one for the end.
-local MOST_BYTES = 256
+-- The most letters in the box: some eight whispers.
+local MOST_LETTERS = 2000
 
 ---@type AddonWindow
 local window
@@ -78,7 +78,7 @@ local function FirstNew(talk)
     local left = talk.unread
     for index = #talk.lines, 1, -1 do
         local line = talk.lines[index]
-        if line.kind == Addon.kinds.received and not line.automatic then left = left - 1 end
+        if line.kind == Addon.kinds.received and not line.automatic and not line.joined then left = left - 1 end
         if left == 0 then return line end
     end
 end
@@ -194,7 +194,7 @@ end
 local function DrawAutomatic(talk)
     local count = 0
     for _, line in ipairs(talk and talk.lines or {}) do
-        if line.automatic then count = count + 1 end
+        if line.automatic and not line.joined then count = count + 1 end
     end
     window.automatic:SetShown(count > 0)
     local text = Addon.db.profile.showAutomatic and L.HIDE_AUTOMATIC or L.SHOW_AUTOMATIC
@@ -464,8 +464,16 @@ local function MakePage(frame, left)
     entry:SetPoint("BOTTOMLEFT", left, PAD)
     entry:SetPoint("BOTTOMRIGHT", -PAD - 10, PAD)
     entry:SetHeight(BOX)
-    entry:SetMaxBytes(MOST_BYTES)
+    entry:SetMaxLetters(MOST_LETTERS)
     entry:SetText("")
+    window.parts = Skin.Text(entry, 10)
+    window.parts:SetPoint("BOTTOMRIGHT", entry, "TOPRIGHT", 0, 1)
+    window.parts:SetTextColor(Skin.Accent())
+    window.parts:SetText("")
+    entry:SetScript("OnTextChanged", function()
+        local count = #Addon.Split(strtrim(entry:GetText()), Addon.MOST_BYTES)
+        window.parts:SetText(count > 1 and L.PARTS:format(count) or "")
+    end)
     entry:SetScript("OnEnterPressed", function()
         if
             Addon:Send(window.key --[[@as string]], entry:GetText())

@@ -124,6 +124,52 @@ describe("whispers", function()
         }, lines("Bo"))
     end)
 
+    describe("too long for one", function()
+        it("are cut at a space, never in a link or a letter", function()
+            assert.are.same({ "short" }, Addon.Split("short", 255))
+            assert.are.same({ "one two", "three" }, Addon.Split("one two three", 8))
+            assert.are.same({ "one two", "three" }, Addon.Split("one two three", 7))
+            assert.are.same({ "abcd", "efgh", "ij" }, Addon.Split("abcdefghij", 4))
+            assert.are.same({ "aé", "éb" }, Addon.Split("aééb", 4))
+            local link = "|cffffffff|Hitem:6948|h[Hearth stone]|h|r"
+            assert.are.same({ "take", link, "now" }, Addon.Split("take " .. link .. " now", #link + 2))
+            assert.are.same({ "take", link, "now" }, Addon.Split("take " .. link .. " now", 10), "longer than fits")
+            assert.are.same({ "a||", "b" }, Addon.Split("a||b", 3))
+        end)
+
+        it("are sent as several, that are one when they come back", function()
+            local long = ("word "):rep(80)
+            assert.is_true(Addon:Send("Bo", long))
+            assert.are.equal(2, #client.sent)
+            for _, sent in ipairs(client.sent) do
+                assert.is_true(#sent[2] <= 255)
+                client:hear("CHAT_MSG_WHISPER_INFORM", sent[2], "Bo", { addon = true })
+            end
+            local talk = Addon:Talk("Bo")
+            assert.is_nil(talk.lines[1].joined)
+            assert.is_true(talk.lines[2].joined)
+            assert.is_nil(talk.lines[2].automatic)
+        end)
+    end)
+
+    it("that come within half a second are one, with one sound", function()
+        Addon.db.profile.open = "never"
+        client:hear("CHAT_MSG_WHISPER", "part one", "Bo")
+        client:advance(0.3)
+        client:hear("CHAT_MSG_WHISPER", "part two", "Bo")
+        client:hear("CHAT_MSG_WHISPER", "somebody else", "Cy")
+        assert.are.equal(1, Addon:Talk("Bo").unread)
+        assert.are.equal(2, #client.sounds)
+        client:advance(1)
+        client:hear("CHAT_MSG_WHISPER", "later", "Bo")
+        client:hear("CHAT_MSG_WHISPER_INFORM", "mine", "Bo")
+        local joined = {}
+        for i, line in ipairs(Addon:Talk("Bo").lines) do
+            joined[i] = line.joined or false
+        end
+        assert.are.same({ false, true, false, false }, joined)
+    end)
+
     describe("made by an addon", function()
         it("are known by how they start, and a bare gratz too", function()
             for text, automatic in pairs({
@@ -168,6 +214,18 @@ describe("whispers", function()
             client.time = client.time + 60
             client:hear("CHAT_MSG_WHISPER_INFORM", "late", "Bo", { addon = true })
             assert.is_true(Addon:Talk("Bo").lines[6].automatic, "that one never arrived")
+        end)
+
+        it("go on in what comes right after, but do not take in what you say", function()
+            client:hear("CHAT_MSG_WHISPER", "[Lightsworn] Please give:", "Bo")
+            client:hear("CHAT_MSG_WHISPER", "Might, and Wisdom", "Bo")
+            assert.is_true(Addon:Talk("Bo").lines[2].automatic)
+            client:advance(1)
+            client:hear("CHAT_MSG_WHISPER", "hello", "Bo")
+            client:hear("CHAT_MSG_WHISPER", "gz", "Bo")
+            assert.is_nil(Addon:Talk("Bo").lines[3].automatic)
+            assert.is_true(Addon:Talk("Bo").lines[4].automatic)
+            assert.is_nil(Addon:Talk("Bo").lines[4].joined)
         end)
 
         it("make no sound, count nowhere and make no conversation to see", function()

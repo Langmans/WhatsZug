@@ -13,6 +13,8 @@ local CLOCK_SIZE = 9
 -- How much of the width a bubble may take.
 local WIDEST = 0.75
 local DAY = 86400
+-- From this length a whisper was likely cut because it was full, in bytes.
+local FULL = 200
 
 ---@type table<string, number[]>
 local COLORS = { [kinds.sent] = { 0.02, 0.33, 0.27 }, [kinds.received] = { 0.17, 0.18, 0.2 } }
@@ -57,19 +59,36 @@ local function DayName(at)
     return day
 end
 
+---What a bubble says: a line, with the lines that came together with it. One that filled a whole whisper was
+---cut in the middle, and goes on where it stopped.
+---@param lines AddonLine[]
+---@param index number
+---@return string text
+---@return number last the last of those lines
+local function Joined(lines, index)
+    local text = lines[index].shown or lines[index].text
+    while Addon.db.profile.join and lines[index + 1] and lines[index + 1].joined do
+        local line = lines[index + 1]
+        text = text .. (#lines[index].text >= FULL and " " or "\n") .. (line.shown or line.text)
+        index = index + 1
+    end
+    return text, index
+end
+
 ---Draws a line as the chat does, without a bubble: the time, who said it, and what.
 ---@param window AddonWindow
 ---@param bubble AddonBubble
 ---@param line AddonLine
+---@param words string
 ---@param talk AddonTalk
 ---@return number height
-local function DrawPlain(window, bubble, line, talk)
+local function DrawPlain(window, bubble, line, words, talk)
     local frame, text = bubble.frame, bubble.text
     local own = line.kind == kinds.sent
     local name = own and UnitName("player") or talk.name
     local color = own and OWN or RAID_CLASS_COLORS[talk.class or ""] or WHITE --[[@as AddonColor]]
     local clock = date("%H:%M", line.at) --[[@as string]]
-    text:SetFormattedText(PLAIN, clock, color.r * 255, color.g * 255, color.b * 255, name, line.shown or line.text)
+    text:SetFormattedText(PLAIN, clock, color.r * 255, color.g * 255, color.b * 255, name, words)
     text:SetPoint("TOPLEFT")
     text:SetWidth(window.page:GetWidth())
     local height = math.ceil(text:GetStringHeight())
@@ -82,10 +101,11 @@ end
 ---@param window AddonWindow
 ---@param bubble AddonBubble
 ---@param line AddonLine
+---@param words string
 ---@return number height
-local function DrawBubble(window, bubble, line)
+local function DrawBubble(window, bubble, line, words)
     local frame, text, clock = bubble.frame, bubble.text, bubble.clock
-    text:SetText(line.shown or line.text)
+    text:SetText(words)
     text:SetPoint("TOPLEFT", PAD, -PAD)
     clock:SetText(date("%H:%M", line.at) --[[@as string]])
     local widest = math.floor(window.page:GetWidth() * WIDEST)
@@ -102,10 +122,11 @@ end
 ---@param window AddonWindow
 ---@param index number
 ---@param line AddonLine
+---@param words string
 ---@param talk AddonTalk
 ---@param y number
 ---@return number height
-local function Draw(window, index, line, talk, y)
+local function Draw(window, index, line, words, talk, y)
     local bubble, bubbles = Bubble(window, index), Addon.db.profile.bubbles
     local frame, text = bubble.frame, bubble.text
     Skin.Font(text, Addon.db.profile.fontSize)
@@ -115,9 +136,9 @@ local function Draw(window, index, line, talk, y)
     bubble.clock:SetShown(bubbles)
     local height
     if bubbles then
-        height = DrawBubble(window, bubble, line)
+        height = DrawBubble(window, bubble, line, words)
     else
-        height = DrawPlain(window, bubble, line, talk)
+        height = DrawPlain(window, bubble, line, words, talk)
     end
     local side = bubbles and line.kind == kinds.sent and "RIGHT" or "LEFT"
     frame:ClearAllPoints()
@@ -174,8 +195,12 @@ function Addon:DrawTalk(window, talk)
     ---@type number?
     local newAt
     window.page:SetWidth(window.scroll:GetWidth())
-    for _, line in ipairs(talk and talk.lines or {}) do
-        if talk and self:Shows(line) then
+    local index, count = 1, talk and #talk.lines or 0
+    while talk and index <= count do
+        local line = talk.lines[index]
+        local words, last = Joined(talk.lines, index)
+        index = last + 1
+        if self:Shows(line) then
             local name = DayName(line.at)
             if name ~= day then
                 day, marks = name, marks + 1
@@ -190,15 +215,15 @@ function Addon:DrawTalk(window, talk)
                 y = y + Mark(window, marks, line.text, y) + GAP
             else
                 bubbles = bubbles + 1
-                y = y + Draw(window, bubbles, line, talk, y) + GAP
+                y = y + Draw(window, bubbles, line, words, talk, y) + GAP
             end
         end
     end
-    for index = bubbles + 1, #window.bubbles do
-        window.bubbles[index].frame:Hide()
+    for spare = bubbles + 1, #window.bubbles do
+        window.bubbles[spare].frame:Hide()
     end
-    for index = marks + 1, #window.marks do
-        window.marks[index]:Hide()
+    for spare = marks + 1, #window.marks do
+        window.marks[spare]:Hide()
     end
     window.page:SetHeight(y)
     Rule(window, newAt)
