@@ -77,7 +77,7 @@ end
 ---@return table<string, table>
 local function GeneralOptions()
     return {
-        desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
+        desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
         hide = Setting({ type = "toggle", name = L.HIDE, desc = L.HIDE_DESC, order = 2, width = "double" }),
         open = Setting({
             type = "select",

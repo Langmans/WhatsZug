@@ -4,7 +4,6 @@ local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L.GENERAL = "General"
-L.GENERAL_DESC = "Whispers in a window of their own, a tab per conversation, like a phone's messenger."
 L.HELP_OPTIONS = "opens or closes the options"
 L.HELP_TO = "opens a conversation"
 L.HELP_NAME = "name"

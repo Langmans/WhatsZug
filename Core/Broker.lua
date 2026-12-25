@@ -7,7 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local ICON = "Interface\\Icons\\INV_Letter_15"
+local ICON = C_AddOns.GetAddOnMetadata(Addon.NAME, "IconTexture") --[[@as string]]
 
 ---@type LibDataBroker.DataDisplay|LibDataBroker.QuickLauncher
 local broker

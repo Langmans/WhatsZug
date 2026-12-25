@@ -42,6 +42,10 @@ conversation to invite them or to delete it. With ElvUI the window wears its loo
 During boss fights and the like the game hides chat from addons. Those whispers go to the chat frame as always,
 and are not kept.
 
+## Options
+
+![The options of WhatsZug: Keep whispers out of the chat; A whisper opens the window; Keep conversations; Sound for a whisper; Minimap button; Read after; Text size; Bubbles; Join long messages; ElvUI's look; Balloon; Digits in the balloon; and more](docs/options.svg)
+
 ## Development
 
 - `node tools/balloon.mjs` draws `Art/Balloon.tga`.
