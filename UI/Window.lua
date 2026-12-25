@@ -155,12 +155,19 @@ local function Row(index)
     return row
 end
 
----Puts the class icon with the level on it. The level is left out while both are at the top: it says nothing then.
+---Puts the class icon with the level on it, or what a Battle.net friend plays. The level is left out while both are at
+---the top: it says nothing then.
 ---@param icon Texture
 ---@param level AddonLevel
+---@param key string?
 ---@param talk AddonTalk?
-local function SetIcon(icon, level, talk)
-    Skin.ClassIcon(icon, talk and talk.class)
+local function SetIcon(icon, level, key, talk)
+    local tag = talk and key and Addon.FriendTag(key)
+    if tag then
+        Skin.GameIcon(icon, Addon.FriendProgram(tag))
+    else
+        Skin.ClassIcon(icon, talk and talk.class)
+    end
     local value = talk and talk.class and Addon.db.profile.levels and talk.level or nil
     local top = GetMaxPlayerLevel()
     if value and value >= top and UnitLevel("player") >= top then value = nil end
@@ -191,7 +198,7 @@ local function DrawList()
         local talk = Addon:Talk(key) --[[@as AddonTalk]]
         row.key = key
         SetName(row.name, key, talk)
-        SetIcon(row.icon, row.level, talk)
+        SetIcon(row.icon, row.level, key, talk)
         row.preview:SetText(Preview(talk))
         row.clock:SetText(talk.last > 0 and date("%H:%M", talk.last) --[[@as string]] or "")
         row.unread:SetText(talk.unread > 0 and tostring(talk.unread) or "")
@@ -217,20 +224,37 @@ local function DrawAutomatic(talk)
     window.automatic:SetWidth(window.automatic.label:GetUnboundedStringWidth() + 4)
 end
 
+---Who the open conversation is with, and how they are now.
+---@param talk AddonTalk?
+local function DrawWho(talk)
+    if talk then
+        local key = window.key --[[@as string]]
+        SetName(window.title, key, talk)
+        local status, level = Addon:Status(key)
+        window.status:SetText(status)
+        talk.level = level or talk.level
+    end
+    SetIcon(window.icon, window.level, window.key, talk)
+end
+
+local FRIENDS_WAIT = 0.5 -- seconds, to draw a burst of changes once
+local friendsPending = false
+
+---Draws only who everybody is: Battle.net tells of many changes at once, and what was said stays as it is.
+local function DrawFriends()
+    friendsPending = false
+    if not window.frame:IsShown() then return end
+    DrawWho(window.key and Addon:Talk(window.key) or nil)
+    DrawList()
+end
+
 ---Draws the window anew, while it is open.
 function Addon:Refresh()
     if window.frame:IsShown() then
         local talk = window.key and self:Talk(window.key) or nil
-        if talk then
-            -- Once read, the line stays until the player leaves.
-            if talk.unread > 0 then window.firstNew = FirstNew(talk) end
-            local key = window.key --[[@as string]]
-            SetName(window.title, key, talk)
-            local status, level = self:Status(key)
-            window.status:SetText(status)
-            talk.level = level or talk.level
-        end
-        SetIcon(window.icon, window.level, talk)
+        -- Once read, the line stays until the player leaves.
+        if talk and talk.unread > 0 then window.firstNew = FirstNew(talk) end
+        DrawWho(talk)
         window.title:SetShown(talk ~= nil)
         window.status:SetShown(talk ~= nil)
         window.entry:SetShown(talk ~= nil)
@@ -583,6 +607,11 @@ function Addon:SetupWindow()
         if unit ~= "player" then return end
         CatchUp()
         self:Refresh()
+    end)
+    self:RegisterEvent("BN_FRIEND_INFO_CHANGED", function()
+        if friendsPending or not window.frame:IsShown() then return end
+        friendsPending = true
+        C_Timer.After(FRIENDS_WAIT, DrawFriends)
     end)
     for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
         self.db.RegisterCallback(self, change, "ApplySettings")

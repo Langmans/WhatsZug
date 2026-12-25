@@ -34,6 +34,7 @@ function Tests:CallsExist()
     Exists(UnitTokenFromGUID)
     Exists(GetMaxPlayerLevel)
     Exists(C_Texture.GetAtlasInfo(Addon.Skin.CIRCLE))
+    Exists(C_Texture.GetAtlasInfo(Addon.Skin.FRIEND))
     Exists(MenuUtil.CreateContextMenu)
 end
 

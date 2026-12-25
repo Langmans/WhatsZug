@@ -103,8 +103,24 @@ end
 ---@param class string? WARRIOR; without one no icon
 function Skin.ClassIcon(texture, class)
     texture:SetShown(class ~= nil)
+    texture:SetDesaturated(false)
     if not class or LibStub("LibElvLook-1.0"):SetClassIcon(texture, class) then return end
     texture:SetAtlas("classicon-" .. class:lower())
+end
+
+-- The game's icons of what a Battle.net friend plays, each by the client's program; "app" is Battle.net itself.
+local GAME_ICON = "battlenet-clienticon-"
+Skin.FRIEND = GAME_ICON .. "app"
+
+---Puts the icon of a friend's game on a texture, or Battle.net's own when the client has none for it.
+---@param texture Texture
+---@param program string as the game names it: WoW, App
+---@param online boolean grey when not
+function Skin.GameIcon(texture, program, online)
+    local atlas = GAME_ICON .. program:lower()
+    texture:SetAtlas(C_Texture.GetAtlasInfo(atlas) and atlas or Skin.FRIEND)
+    texture:SetDesaturated(not online)
+    texture:Show()
 end
 
 -- The circle the player's own unit frame has the level in, at 39 by 39.

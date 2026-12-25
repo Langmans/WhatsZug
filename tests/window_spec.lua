@@ -579,7 +579,39 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             client.bnet = { { bnetAccountID = 7, battleTag = "Cat#1234" } }
             client:hear("CHAT_MSG_BN_WHISPER", "yo", "|Kq1|k", { bnet = 7 })
             client:run(row("Cat").frame, "OnClick", "LeftButton")
-            assert.is_false(window.icon.shown)
+            assert.is_true(window.icon.shown)
+        end)
+
+        it("shows what a Battle.net friend plays now, in grey while they are offline", function()
+            local game = { clientProgram = "WoW", isOnline = true }
+            client.bnet = { { bnetAccountID = 7, battleTag = "Cat#1", gameAccountInfo = game } }
+            client:hear("CHAT_MSG_BN_WHISPER", "yo", "|Kq1|k", { bnet = 7 })
+            local function icon()
+                local list = row("Cat").icon
+                assert.is_true(list.shown)
+                assert.are.equal(list.atlas, window.icon.atlas)
+                assert.are.equal(list.desaturated, window.icon.desaturated)
+                return list.atlas, list.desaturated
+            end
+            local function change(program, online)
+                game.clientProgram, game.isOnline = program, online
+                client:fire("BN_FRIEND_INFO_CHANGED", 1):fire("BN_FRIEND_INFO_CHANGED", 1):advance(1)
+            end
+            assert.are.same({ "battlenet-clienticon-wow", false }, { icon() })
+            change("Fen", true)
+            assert.are.same({ "battlenet-clienticon-app", false }, { icon() }, "a game without an icon")
+            change("", false)
+            assert.are.same({ "battlenet-clienticon-app", true }, { icon() })
+            assert.are.equal("Offline", window.status.text)
+            client.bnet = {}
+            Addon:Refresh()
+            assert.are.same({ "battlenet-clienticon-app", true }, { icon() }, "no friend any more")
+            client.players["Player-1"] = { class = "MAGE", name = "Bo" }
+            client:hear("CHAT_MSG_WHISPER", "hi", "Bo", { guid = "Player-1" })
+            Addon:OpenTalk("Bo")
+            assert.is_false(window.icon.desaturated, "a class icon has its colours again")
+            window.frame:Hide()
+            change("WoW", true)
         end)
 
         it("has a menu on each conversation", function()

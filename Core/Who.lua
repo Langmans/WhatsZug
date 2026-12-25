@@ -16,6 +16,17 @@ function Addon.Friend(tag)
     end
 end
 
+---What a Battle.net friend is on now.
+---@param tag string BattleTag
+---@return string program WoW, App; empty when the game does not know
+---@return boolean online
+function Addon.FriendProgram(tag)
+    local friend = Addon.Friend(tag)
+    local game = friend and friend.gameAccountInfo
+    if not game then return "", false end
+    return game.clientProgram or "", game.isOnline == true
+end
+
 ---The game a Battle.net friend plays this character in.
 ---@param key string
 ---@return BNetGameAccountInfo?

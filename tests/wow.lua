@@ -343,6 +343,9 @@ function NewClient(opts)
     function Region:SetAtlas(atlas)
         self.atlas = atlas
     end
+    function Region:SetDesaturated(desaturated)
+        self.desaturated = desaturated
+    end
     Region.GetTextWidth = Region.GetStringWidth
     for _, getter in ipairs({ "GetFrameLevel", "GetLeft", "GetBottom", "GetRight", "GetTop" }) do
         Region[getter] = function()
@@ -589,9 +592,14 @@ function NewClient(opts)
     UnitTokenFromGUID = function(guid)
         return client.near[guid]
     end
+    local atlases = {
+        ["ui-hud-unitframe-smallcircle-c60"] = { width = 39, height = 39 },
+        ["battlenet-clienticon-app"] = { width = 32, height = 32 },
+        ["battlenet-clienticon-wow"] = { width = 32, height = 32 },
+    }
     C_Texture = {
         GetAtlasInfo = function(atlas)
-            return atlas == "ui-hud-unitframe-smallcircle-c60" and { width = 39, height = 39 } or nil
+            return atlases[atlas]
         end,
     }
     Enum = { BattleNetFriendLevel = { BattleTag = 1, RealID = 2, Title = 3 } }

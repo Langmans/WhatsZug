@@ -14,7 +14,8 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
 ![The window](docs/window.svg)
 
 - **A tab per conversation**, the newest on top, with class icon, the time and how many are new. On the icon, in
-  a circle as on your own unit frame, the level, unless you are both at the highest. Above the
+  a circle as on your own unit frame, the level, unless you are both at the highest. A Battle.net friend has the
+  icon of the game they are in, or of Battle.net itself, in grey while they are offline. Above the
   open one: level and place of friends, guildmates and who is in your group, or the character a Battle.net
   friend is on. A friend you added by character stays one conversation, whether Battle.net or the game brings the whisper. Conversations are kept for a month, or as long as you like.
 - **First and last names**, as Forever has them: two people called Bo are two conversations. For somebody the window,
