@@ -40,6 +40,10 @@ local function ScrollTo(offset)
     local most = math.max(0, window.page:GetHeight() - window.scroll:GetHeight())
     window.scroll:SetVerticalScroll(math.max(0, math.min(offset, most)))
     window.atEnd = offset >= most
+    local talk = window.key and Addon:Talk(window.key)
+    local unread = talk and talk.unread or 0
+    window.jump:SetShown(not window.atEnd)
+    window.jump.label:SetText(unread > 0 and L.NEW:format(unread) or L.NEWEST)
 end
 
 ---The open conversation while its end is in view of a player who is there, and something in it is new.
@@ -50,21 +54,20 @@ local function BeingRead()
     return talk and talk.unread > 0 and talk or nil
 end
 
----Counts the open conversation as read once its end was in view for a while; one more whisper starts the
----time over.
+---Counts the open conversation as read once its end was in view for a while; one more whisper, or looking
+---away, starts the time over.
 local function WaitToRead()
     local talk = BeingRead()
-    if not talk or window.reading then return end
-    window.reading = true
-    local count = talk.unread
+    local count = talk and talk.unread
+    if window.reading == talk and window.readingCount == count then return end
+    window.reading, window.readingCount = talk, count
+    window.turn = window.turn + 1
+    if not talk then return end
+    local turn = window.turn
     C_Timer.After(Addon.db.profile.readDelay, function()
-        window.reading = false
-        if BeingRead() == talk and talk.unread == count then
-            talk.unread = 0
-            Addon:Refresh()
-        else
-            WaitToRead()
-        end
+        if turn ~= window.turn or BeingRead() ~= talk then return end
+        talk.unread = 0
+        Addon:Refresh()
     end)
 end
 
@@ -486,6 +489,21 @@ local function MakePage(frame, left)
     window.scroll = scroll
     window.page = CreateFrame("Frame", nil, scroll)
     scroll:SetScrollChild(window.page)
+    local jump = CreateFrame("Button", nil, frame, "BackdropTemplate") --[[@as AddonLabelButton]]
+    jump:SetSize(70, 18)
+    jump:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", -4, 4)
+    -- Above the bubbles.
+    jump:SetFrameStrata("DIALOG")
+    Skin.Fill(jump, 0.1, 0.1, 0.1, 0.95)
+    jump.label = Skin.Text(jump, 10)
+    jump.label:SetPoint("CENTER")
+    jump.label:SetTextColor(Skin.Accent())
+    jump:SetScript("OnClick", function()
+        ScrollTo(math.huge)
+        WaitToRead()
+    end)
+    jump:Hide()
+    window.jump = jump
     window.rule = window.page:CreateTexture(nil, "ARTWORK")
     window.rule:SetHeight(1)
     window.rule:SetColorTexture(Skin.Accent())
@@ -511,7 +529,7 @@ function Addon:SetupWindow()
     frame:Hide()
     Skin.Panel(frame)
     table.insert(UISpecialFrames, name)
-    window = { frame = frame, rows = {}, bubbles = {}, marks = {}, first = 0, atEnd = true } --[[@as AddonWindow]]
+    window = { frame = frame, rows = {}, bubbles = {}, marks = {}, first = 0, turn = 0, atEnd = true } --[[@as AddonWindow]]
     self.window = window
     frame:SetScript("OnShow", function()
         window.waiting = nil
@@ -519,6 +537,7 @@ function Addon:SetupWindow()
     -- The balloon takes over, also after Escape.
     frame:SetScript("OnHide", function()
         window.firstNew, window.atEnd = nil, true
+        WaitToRead()
         self:UpdateBalloon()
     end)
     MakeMovable(frame)

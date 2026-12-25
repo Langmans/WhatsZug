@@ -121,6 +121,42 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             assert.is_false(window.frame.shown)
         end)
 
+        it("shows plain chat lines if you want no bubbles", function()
+            client.players["Player-1"] = { class = "MAGE", name = "Bo" }
+            client:hear("CHAT_MSG_WHISPER", "hi", "Bo", { guid = "Player-1" })
+            Addon.db.profile.bubbles = false
+            Addon:ApplySettings()
+            client:hear("CHAT_MSG_WHISPER_INFORM", "hello", "Bo")
+            assert.are.same({
+                "|cff8c8c8c20:15|r |cff3fc6eaBo|r: hi",
+                "|cff8c8c8c20:15|r |cff25c160Aldo|r: hello",
+            }, shown())
+            local line = window.bubbles[2]
+            assert.are.equal("TOPLEFT", line.frame.points[1][1])
+            assert.is_false(line.clock.shown)
+            Addon.db.profile.bubbles = true
+            Addon:ApplySettings()
+            assert.are.same({ "hi", "hello" }, shown())
+            assert.is_true(line.clock.shown)
+        end)
+
+        it("has a button to the end while you scrolled up, with how many are new", function()
+            for i = 1, 40 do
+                client:hear("CHAT_MSG_WHISPER", "line " .. i, "Bo")
+            end
+            client:advance(3)
+            assert.is_false(window.jump.shown)
+            client:run(window.scroll, "OnMouseWheel", 1)
+            assert.is_true(window.jump.shown)
+            assert.are.equal("Newest", window.jump.label.text)
+            client:hear("CHAT_MSG_WHISPER", "more", "Bo")
+            assert.are.equal("1 new", window.jump.label.text)
+            client:run(window.jump, "OnClick")
+            assert.is_false(window.jump.shown)
+            client:advance(3)
+            assert.are.equal(0, Addon:Unread())
+        end)
+
         it("goes to the end when you send", function()
             for i = 1, 40 do
                 client:hear("CHAT_MSG_WHISPER_INFORM", "line " .. i, "Bo")

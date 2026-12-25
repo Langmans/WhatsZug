@@ -40,6 +40,7 @@ local function Defaults(automatic)
             automatic = automatic,
             showAutomatic = false,
             readDelay = 3,
+            bubbles = true,
             fontSize = 12,
             elvui = true,
             minimap = { hide = false },

@@ -136,6 +136,7 @@ local function GeneralOptions()
             step = 1,
         }),
         fontSize = Setting({ type = "range", name = L.FONT_SIZE, order = 7, min = 8, max = 20, step = 1 }),
+        bubbles = Setting({ type = "toggle", name = L.BUBBLES, desc = L.BUBBLES_DESC, order = 7.5 }),
         elvui = Setting({ type = "toggle", name = L.ELVUI, desc = L.ELVUI_DESC, order = 8 }),
         balloon = Setting({
             type = "select",

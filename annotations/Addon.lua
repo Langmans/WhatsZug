@@ -29,6 +29,7 @@
 ---@field automatic string
 ---@field showAutomatic boolean
 ---@field readDelay number
+---@field bubbles boolean
 ---@field fontSize number
 ---@field elvui boolean
 ---@field minimap LibDBIcon.button.DB
@@ -67,6 +68,11 @@
 ---@field unread number
 ---@field lines AddonLine[]
 
+---@class AddonColor
+---@field r number
+---@field g number
+---@field b number
+
 ---@class AddonBubble
 ---@field frame BackdropTemplate|Frame
 ---@field text FontString
@@ -92,8 +98,11 @@
 ---@field firstNew? AddonLine what the line "New" is above
 ---@field newAt? number how far down that line is
 ---@field toNew? boolean scroll to it, for the conversation was just opened
----@field reading? boolean the time until it is read runs
+---@field reading? AddonTalk the conversation for which the time until it is read runs
+---@field readingCount? number how many were new in it then
+---@field turn number which of those times is the last
 ---@field rule Texture the stroke above "New"
+---@field jump AddonLabelButton to the end of the conversation
 ---@field minimized? boolean down to its balloon
 ---@field close Button
 ---@field minimize AddonLabelButton

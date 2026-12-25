@@ -14,6 +14,7 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
   friend is on. Conversations are kept for a month, or as long as you like.
 - **A line above what is new.** A conversation opens there, and counts as read once its end was in view for three
   seconds, or as long as you set; an answer counts at once.
+- **Bubbles or plain lines**, as you like. Scrolled up, a button brings you back to the newest.
 - **Out of the chat frame**, if you want. `/r`, `/w` and the sound keep working, and a whisper you send in the
   chat opens here. Messages look as your chat makes them: item links, raid icons, ElvUI's smileys and web links.
 - **Automatic whispers** are left out until you ask for them: *Show 3 automatic*, above the conversation. What
