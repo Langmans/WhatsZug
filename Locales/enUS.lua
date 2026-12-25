@@ -1,0 +1,76 @@
+local addonName = ...
+
+-- English, the default: a missing translation falls back to these.
+local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
+
+L.GENERAL = "General"
+L.GENERAL_DESC = "Whispers in a window of their own, a tab per conversation, like a phone's messenger."
+L.HELP_OPTIONS = "opens or closes the options"
+L.HELP_TO = "opens a conversation"
+L.HELP_NAME = "name"
+-- The window.
+L.SEARCH = "Whisper to..."
+L.EMPTY = "Pick a conversation, or type a name on the left."
+L.TODAY = "Today"
+L.NEW_LINE = "New"
+L.YESTERDAY = "Yesterday"
+L.SHOW_AUTOMATIC = "Show %d automatic"
+L.HIDE_AUTOMATIC = "Hide %d automatic"
+L.INVITE = "Invite to group"
+L.DELETE = "Delete conversation"
+L.LEVEL = "Level %d"
+L.OFFLINE = "Offline"
+-- Remarks in a conversation.
+L.AWAY = "Away: %s"
+L.BUSY = "Busy: %s"
+L.WENT_OFFLINE = "%s is offline."
+-- In the chat, for a whisper that could not be sent.
+L.LOCKED =
+    "The game takes no whispers from addons right now. What you typed is still there; use the chat, or try again after the fight."
+L.NO_FRIEND = "%s is not among your Battle.net friends right now."
+-- The minimap button and other launchers.
+L.NEW = "%d new"
+L.BROKER_HINT = "Click: open or close the window. Right-click: options."
+-- The settings.
+L.HIDE = "Keep whispers out of the chat"
+L.HIDE_DESC =
+    "They only show in the window. What the game hides from addons, as in boss fights, still goes to the chat."
+L.OPEN = "A whisper opens the window"
+L.OPEN_ALWAYS = "Always"
+L.OPEN_PEACE = "Not in a fight, or while busy (/dnd)"
+L.OPEN_NEVER = "Never"
+L.KEEP = "Keep conversations"
+L.KEEP_DESC =
+    "What was said, for each of your characters; with Battle.net friends for all of them. No more than the last 200 whispers each."
+L.KEEP_SESSION = "Until you log out or reload"
+L.KEEP_WEEK = "A week"
+L.KEEP_MONTH = "A month"
+L.KEEP_YEAR = "A year"
+L.KEEP_ALWAYS = "Always"
+L.SOUND = "Sound for a whisper"
+L.SOUND_DESC = "While whispers show in the chat, the game makes the sound."
+L.MINIMAP = "Minimap button"
+L.READ_DELAY = "Read after"
+L.READ_DELAY_DESC =
+    "How many seconds the end of a conversation is in view before its whispers count as read. An answer counts at once."
+L.FONT_SIZE = "Text size"
+L.ELVUI = "ElvUI's look"
+L.ELVUI_DESC = "With ElvUI, after a /reload."
+L.BALLOON = "Balloon"
+L.BALLOON_DESC =
+    "While the window is closed: how many whispers are new. Click it to open the window, drag it to move it. A minimized window always leaves it."
+L.BALLOON_NEW = "With new whispers"
+L.BALLOON_ALWAYS = "Always"
+L.BALLOON_NEVER = "Only when minimized"
+L.BALLOON_DIGITS = "Digits in the balloon"
+L.BALLOON_DIGITS_DESC = "1 counts to 9+, 2 to 99+, 3 to 999+."
+L.BALLOON_BLINK = "Balloon blinks"
+L.AUTOMATIC_SHOW = "Show automatic whispers"
+L.AUTOMATIC_SHOW_DESC =
+    "What an addon sent you, or sent for you. Hidden, they also make no sound and do not open the window."
+L.AUTOMATIC = "Automatic is a whisper that reads"
+L.AUTOMATIC_DESC =
+    "One per line, * stands for anything. For whispers from now on. What you send yourself is never automatic: what you did not type always is."
+L.WIPE = "Delete every conversation"
+L.WIPE_CONFIRM =
+    "Delete every conversation of this character, and those with Battle.net friends? They cannot be brought back."

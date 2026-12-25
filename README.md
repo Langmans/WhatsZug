@@ -1,0 +1,48 @@
+# WhatsZug
+
+[![CI](https://github.com/Langmans/WhatsZug/actions/workflows/ci.yml/badge.svg)](https://github.com/Langmans/WhatsZug/actions/workflows/ci.yml)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![WoW Forever](https://img.shields.io/badge/WoW-Forever%20(16001)-c79c6e)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Whispers in a window of their own, a tab per conversation, like a phone's messenger.
+
+![The window](docs/window.svg)
+
+- **A tab per conversation**, the newest on top, with class icon, the time and how many are new. Above the
+  open one: level and place of friends, guildmates and who is in your group, or the character a Battle.net
+  friend is on. Conversations are kept for a month, or as long as you like.
+- **A line above what is new.** A conversation opens there, and counts as read once its end was in view for three
+  seconds, or as long as you set; an answer counts at once.
+- **Out of the chat frame**, if you want. `/r`, `/w` and the sound keep working, and a whisper you send in the
+  chat opens here. Messages look as your chat makes them: item links, raid icons, ElvUI's smileys and web links.
+- **Automatic whispers** are left out until you ask for them: *Show 3 automatic*, above the conversation. What
+  you did not type yourself is automatic; what comes in is by its text: `[Addon] ...`, a bare *gz*, *thanks for
+  the buff*. The list is yours to change.
+- **A balloon** stays when you close or minimize the window: how many are new, blinking.
+- **Not in the way**: in a fight or while busy (`/dnd`) the window waits, and while you are away (`/afk`) nothing
+  counts as read. It never takes the keyboard by itself.
+
+| | |
+|---|---|
+| `/zug` | opens or closes the window |
+| `/zug to <name>` | starts a conversation |
+| `/zug options` | the settings |
+
+The minimap button does the same; it is a data broker too, for Titan Panel or ElvUI's datatexts. Right-click a
+conversation to invite them or to delete it. With ElvUI the window wears its look.
+
+During boss fights and the like the game hides chat from addons. Those whispers go to the chat frame as always,
+and are not kept.
+
+## Development
+
+- `node tools/balloon.mjs` draws `Art/Balloon.tga`.
+- `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
+  specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to
+  format, `libs` to fetch `Libs\` from the `.pkgmeta` externals. Without `.lua\` yet, run
+  `tests\setup-lua.ps1`.
+- Every name the game sees is made from the folder name (`Addon.NAME`, `Addon.Global`);
+  `tests/names_spec.lua` loads the addon as "Tester" to prove it.
+- In a copy straight from the repository, General → Development switches on screenshots of
+  the moments the in-game checks look at (`Core/Dev.lua`).

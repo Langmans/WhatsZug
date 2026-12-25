@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: WhatsZug
+## Notes: Whispers in a window of their own, a tab per conversation, like a phone's messenger.
+## Author: Langmans
+## Version: @project-version@
+## SavedVariables: WhatsZugDB
+## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, ElvUI
+## IconTexture: Interface\Icons\INV_Letter_15
+## X-License: MIT
+## X-Website: https://github.com/Langmans/WhatsZug
+
+embeds.xml
+Locales\enUS.lua
+Core\Core.xml
+UI\UI.xml
+#@debug@
+Core\Dev.lua
+InGame\Tests.lua
+#@end-debug@

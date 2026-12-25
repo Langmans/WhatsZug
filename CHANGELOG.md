@@ -1,0 +1,5 @@
+# Changelog
+
+## Unreleased
+
+- First version: whispers in a window with a tab per conversation, automatic whispers left out, a line above what is new, a balloon with how many, ElvUI's look.

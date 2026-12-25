@@ -1,0 +1,128 @@
+---@meta
+-- The addon's own types, for the language server only: not in the .toc.
+
+---@class Addon: AceAddon, AceConsole-3.0, AceEvent-3.0
+---@field L table<string, string> the texts in the client's language
+---@field NAME string the folder's name
+---@field SLASH_ALIAS string the slash command's short name
+---@field isEra boolean Classic Era rather than WoW: Forever
+---@field db AddonDB
+---@field AUTOMATIC string the patterns to start with
+---@field Skin AddonSkin
+---@field window AddonWindow
+---@field balloon AddonBalloon
+---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
+
+---A setting's value.
+---@alias GameValue string|number|boolean
+
+---@class AddonDB: AceDBObject-3.0
+---@field profile AddonProfile
+---@field global AddonGlobal
+---@field char { talks: table<string, AddonTalk> }
+
+---@class AddonProfile
+---@field hide boolean
+---@field open "always"|"peace"|"never"
+---@field sound boolean
+---@field keep "session"|"week"|"month"|"year"|"always"
+---@field automatic string
+---@field showAutomatic boolean
+---@field readDelay number
+---@field fontSize number
+---@field elvui boolean
+---@field minimap LibDBIcon.button.DB
+---@field window AddonPlace
+---@field balloon "new"|"always"|"never"
+---@field balloonDigits number
+---@field balloonBlink boolean
+---@field balloonPlace AddonSpot
+
+---@class AddonSpot
+---@field point FramePoint
+---@field relPoint FramePoint
+---@field x number
+---@field y number
+
+---@class AddonBalloon
+---@field frame Button
+---@field count FontString
+---@field blink AnimationGroup
+
+---@class AddonPlace: AddonSpot
+---@field width number
+---@field height number
+
+---@class AddonLine
+---@field at number when, as time() has it
+---@field kind AddonLineKind
+---@field text string
+---@field shown? string as the chat would show it, when that differs
+---@field automatic? boolean an addon made it
+
+---@class AddonTalk
+---@field name string
+---@field class? string WARRIOR
+---@field last number when the last line that is not automatic came; 0 for none
+---@field unread number
+---@field lines AddonLine[]
+
+---@class AddonBubble
+---@field frame BackdropTemplate|Frame
+---@field text FontString
+---@field clock FontString
+
+---@class AddonRow
+---@field key string
+---@field frame Button
+---@field back Texture
+---@field icon Texture
+---@field name FontString
+---@field clock FontString
+---@field unread FontString
+---@field preview FontString
+
+---@class AddonLabelButton: Button
+---@field label FontString
+
+---@class AddonWindow
+---@field frame Frame
+---@field key? string the open conversation
+---@field waiting? string the conversation to open after the fight
+---@field firstNew? AddonLine what the line "New" is above
+---@field newAt? number how far down that line is
+---@field toNew? boolean scroll to it, for the conversation was just opened
+---@field reading? boolean the time until it is read runs
+---@field rule Texture the stroke above "New"
+---@field minimized? boolean down to its balloon
+---@field close Button
+---@field minimize AddonLabelButton
+---@field first number how many conversations the list is scrolled past
+---@field atEnd boolean the conversation is scrolled to its end
+---@field rows AddonRow[]
+---@field bubbles AddonBubble[]
+---@field marks FontString[] the days and remarks
+---@field list Frame
+---@field search EditBox
+---@field icon Texture
+---@field title FontString
+---@field status FontString
+---@field automatic AddonLabelButton
+---@field empty FontString
+---@field scroll ScrollFrame
+---@field page Frame
+---@field entry EditBox
+---@field grip Button
+
+---@class AddonGlobal
+---@field dev? AddonDevData
+---@field friends table<string, AddonTalk>
+
+---@class AddonDevData
+---@field on boolean the dev screenshots are switched on
+---@field shots table<string, true> the kinds taken
+
+---@class AddonCommand
+---@field args string what it takes, for the list
+---@field help string what it does
+---@field run fun(rest: string)
