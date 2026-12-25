@@ -9,6 +9,8 @@ L.HELP_TO = "opens a conversation"
 L.HELP_NAME = "name"
 -- The window.
 L.SEARCH = "Whisper to..."
+L.FIND = "Search"
+L.NOTHING_FOUND = "Nothing found"
 L.EMPTY = "Pick a conversation, or type a name on the left."
 L.TODAY = "Today"
 L.PARTS = "%dx"

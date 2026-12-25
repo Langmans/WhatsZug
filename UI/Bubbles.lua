@@ -41,6 +41,10 @@ local function Bubble(window, index)
     end)
     local text = Skin.Text(frame, Addon.db.profile.fontSize)
     text:SetWordWrap(true)
+    frame:SetScript("OnMouseUp", function()
+        local line = window.bubbles[index].line
+        if window.finding and line then Addon:GoToLine(line) end
+    end)
     local clock = Skin.Text(frame, CLOCK_SIZE)
     clock:SetTextColor(DULL[1], DULL[2], DULL[3])
     clock:SetPoint("BOTTOMRIGHT", -PAD, GAP)
@@ -129,6 +133,9 @@ end
 local function Draw(window, index, line, words, talk, y)
     local bubble, bubbles = Bubble(window, index), Addon.db.profile.bubbles
     local frame, text = bubble.frame, bubble.text
+    bubble.line = line
+    -- Only while searching: else the window could not be dragged by it.
+    frame:EnableMouse(window.finding ~= nil)
     Skin.Font(text, Addon.db.profile.fontSize)
     -- What an addon sent is duller.
     local letters = line.automatic and DULL or TEXT
@@ -194,13 +201,14 @@ function Addon:DrawTalk(window, talk)
     local day
     ---@type number?
     local newAt
+    window.targetAt = nil
     window.page:SetWidth(window.scroll:GetWidth())
     local index, count = 1, talk and #talk.lines or 0
     while talk and index <= count do
         local line = talk.lines[index]
         local words, last = Joined(talk.lines, index)
         index = last + 1
-        if self:Shows(line) then
+        if self:Shows(line) and self:IsFound(words) then
             local name = DayName(line.at)
             if name ~= day then
                 day, marks = name, marks + 1
@@ -210,6 +218,7 @@ function Addon:DrawTalk(window, talk)
                 marks, newAt = marks + 1, y
                 y = y + Mark(window, marks, L.NEW_LINE, y + 2, true) + GAP + 2
             end
+            if line == window.target then window.targetAt = y end
             if line.kind == kinds.note then
                 marks = marks + 1
                 y = y + Mark(window, marks, line.text, y) + GAP
@@ -218,6 +227,10 @@ function Addon:DrawTalk(window, talk)
                 y = y + Draw(window, bubbles, line, words, talk, y) + GAP
             end
         end
+    end
+    if window.finding and marks == 0 then
+        marks = 1
+        y = y + Mark(window, marks, L.NOTHING_FOUND, y) + GAP
     end
     for spare = bubbles + 1, #window.bubbles do
         window.bubbles[spare].frame:Hide()

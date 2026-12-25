@@ -50,6 +50,7 @@ end
 ---@return AddonTalk?
 local function BeingRead()
     if not window.key or not window.atEnd or not window.frame:IsShown() or Addon.IsAway() then return end
+    if window.finding then return end
     local talk = Addon:Talk(window.key)
     return talk and talk.unread > 0 and talk or nil
 end
@@ -255,19 +256,21 @@ function Addon:Refresh()
         -- Once read, the line stays until the player leaves.
         if talk and talk.unread > 0 then window.firstNew = FirstNew(talk) end
         DrawWho(talk)
-        window.title:SetShown(talk ~= nil)
-        window.status:SetShown(talk ~= nil)
+        window.title:SetShown(talk ~= nil and not window.find:IsShown())
+        window.status:SetShown(talk ~= nil and not window.find:IsShown())
+        window.finder:SetShown(talk ~= nil)
         window.entry:SetShown(talk ~= nil)
         window.empty:SetShown(talk == nil)
         DrawAutomatic(talk)
         DrawList()
         self:DrawTalk(window, talk)
-        if window.toNew and window.newAt then
-            ScrollTo(window.newAt)
+        local goal = window.targetAt or window.toNew and window.newAt
+        if goal then
+            ScrollTo(goal)
         else
             ScrollTo(window.atEnd and math.huge or window.scroll:GetVerticalScroll())
         end
-        window.toNew = false
+        window.toNew, window.target = false, nil
         WaitToRead()
     end
     self:UpdateBalloon()
@@ -279,6 +282,8 @@ function Addon:CloseTalk()
     if window.key then drafts[window.key] = window.entry:GetText() end
     window.key, window.firstNew = nil, nil
     window.atEnd = true
+    Addon.ForgetRecalled()
+    self:StopFinding()
 end
 
 ---Opens the window at a conversation, made if there is none yet.
@@ -346,6 +351,7 @@ function Addon:Arrived(key, sent)
     end
     if sent then
         window.firstNew, window.atEnd = nil, true
+        self:StopFinding()
     end
     if sent or not shown then self:OpenTalk(key) end
 end
@@ -374,7 +380,7 @@ local function Layout()
     window.list:SetSize(LIST_WIDTH, height - 3 * PAD - BOX)
     local page = width - LIST_WIDTH - 3 * PAD
     window.scroll:SetSize(page, height - HEADER - 3 * PAD - BOX)
-    window.title:SetWidth(page - ICON - 6 - 50)
+    window.title:SetWidth(page - ICON - 6 - 74)
     window.status:SetWidth(page - ICON - 6 - 110)
 end
 
@@ -484,6 +490,7 @@ local function MakeHeader(frame, left)
         Addon:MinimizeWindow()
     end)
     window.minimize = minimize
+    Addon:MakeFind(frame, window, minimize)
     local automatic = CreateFrame("Button", nil, frame) --[[@as AddonLabelButton]]
     automatic:SetHeight(14)
     automatic:SetPoint("TOPRIGHT", -PAD, -PAD - 18)
@@ -521,7 +528,13 @@ local function MakePage(frame, left)
             Addon:Send(window.key --[[@as string]], entry:GetText())
         then
             entry:SetText("")
+            Addon.ForgetRecalled()
         end
+    end)
+    ---@param _ EditBox
+    ---@param key string
+    entry:SetScript("OnArrowPressed", function(_, key)
+        Addon:Recall(key)
     end)
     entry:SetScript("OnEscapePressed", function()
         entry:ClearFocus()
@@ -587,6 +600,7 @@ function Addon:SetupWindow()
     -- The balloon takes over, also after Escape.
     frame:SetScript("OnHide", function()
         window.firstNew, window.atEnd = nil, true
+        self:StopFinding()
         WaitToRead()
         self:UpdateBalloon()
     end)

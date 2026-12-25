@@ -36,6 +36,8 @@ function Tests:CallsExist()
     Exists(C_Texture.GetAtlasInfo(Addon.Skin.CIRCLE))
     Exists(C_Texture.GetAtlasInfo(Addon.Skin.FRIEND))
     Exists(MenuUtil.CreateContextMenu)
+    Exists(C_StringUtil.StripHyperlinks)
+    Exists(C_Texture.GetAtlasInfo("common-search-magnifyingglass"))
 end
 
 -- A conversation of its own, drawn and thrown away: how the client measures text and lays out rows.

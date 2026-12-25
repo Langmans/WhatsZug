@@ -391,6 +391,140 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             assert.is_nil(client.focus)
         end)
 
+        describe("with the arrow keys in the box", function()
+            local function press(key)
+                client:run(window.entry, "OnArrowPressed", key)
+                return window.entry.text
+            end
+
+            before_each(function()
+                Addon:OpenTalk("Bo", true)
+                for _, text in ipairs({ "one", "two" }) do
+                    client:hear("CHAT_MSG_WHISPER_INFORM", text, "Bo")
+                    client:advance(1)
+                end
+            end)
+
+            it("brings back what you sent, and then what you were typing", function()
+                client:hear("CHAT_MSG_WHISPER", "theirs", "Bo")
+                client:hear("CHAT_MSG_WHISPER_INFORM", "Please give Might", "Bo", { addon = true })
+                window.entry:SetText("half a")
+                assert.are.equal("half a", press("DOWN"))
+                assert.are.equal("half a", press("LEFT"))
+                assert.are.equal("two", press("UP"))
+                assert.are.equal("one", press("UP"))
+                assert.are.equal("one", press("UP"), "the oldest")
+                assert.are.equal("two", press("DOWN"))
+                assert.are.equal("half a", press("DOWN"))
+            end)
+
+            it("brings back a long message whole", function()
+                client:hear("CHAT_MSG_WHISPER_INFORM", "a long", "Bo")
+                client:hear("CHAT_MSG_WHISPER_INFORM", "message", "Bo")
+                assert.are.equal("a long message", press("UP"))
+                assert.are.equal("two", press("UP"))
+            end)
+
+            it("starts at the newest again after sending, and in another conversation", function()
+                press("UP")
+                assert.are.equal("one", press("UP"))
+                client:run(window.entry, "OnEnterPressed")
+                assert.are.equal("two", press("UP"))
+                Addon:OpenTalk("Cy")
+                assert.are.equal("", press("UP"))
+                Addon:OpenTalk("Bo")
+                assert.are.equal("two", press("UP"))
+            end)
+        end)
+
+        describe("searched", function()
+            local function find(text)
+                window.find:SetText(text)
+                client:run(window.find, "OnTextChanged")
+            end
+
+            before_each(function()
+                for i = 1, 40 do
+                    client:hear("CHAT_MSG_WHISPER", i == 5 and "the |Hitem:1|h[Red Sword]|h" or "line " .. i, "Bo")
+                    client:advance(4)
+                end
+                client:run(window.finder, "OnClick")
+            end)
+
+            it("shows only what has the words in it, whatever the capitals", function()
+                assert.is_true(window.find.shown)
+                assert.are.equal(window.find, client.focus)
+                assert.is_false(window.title.shown)
+                assert.are.equal(40, #shown())
+                find("red sw")
+                assert.are.same({ "the |Hitem:1|h[Red Sword]|h" }, shown())
+                assert.are.same({ "Today" }, marks())
+                find("item:1")
+                assert.are.same({}, shown(), "what the chat does not show is not found")
+                assert.are.same({ "Nothing found" }, marks())
+                find("")
+                assert.are.equal(40, #shown())
+            end)
+
+            it("goes to a line you click, among what was said around it", function()
+                find("line 20")
+                client:run(window.bubbles[1].frame, "OnMouseUp")
+                assert.is_false(window.find.shown)
+                assert.is_true(window.title.shown)
+                assert.are.equal(40, #shown())
+                assert.are.equal(-window.bubbles[20].frame.points[1][5], window.scroll.scroll)
+                local before = window.scroll.scroll
+                client:run(window.bubbles[1].frame, "OnMouseUp")
+                assert.are.equal(before, window.scroll.scroll, "only while searching")
+            end)
+
+            it("counts nothing as read", function()
+                find("line")
+                client:hear("CHAT_MSG_WHISPER", "line 41", "Bo")
+                client:advance(5)
+                assert.are.equal(1, Addon:Unread())
+                client:run(window.find, "OnEscapePressed")
+                assert.is_false(window.find.shown)
+                client:advance(5)
+                assert.are.equal(0, Addon:Unread())
+            end)
+
+            it("stops when you leave, send or press the button again", function()
+                local function open()
+                    if not window.find.shown then client:run(window.finder, "OnClick") end
+                    find("nothing like it")
+                end
+                for what, stop in pairs({
+                    ["another conversation"] = function()
+                        Addon:OpenTalk("Cy")
+                        Addon:OpenTalk("Bo")
+                    end,
+                    sent = function()
+                        client:hear("CHAT_MSG_WHISPER_INFORM", "hi", "Bo")
+                    end,
+                    closed = function()
+                        client:slash("")
+                        client:slash("")
+                    end,
+                    button = function()
+                        client:run(window.finder, "OnClick")
+                    end,
+                }) do
+                    open()
+                    stop()
+                    assert.is_false(window.find.shown, what)
+                    assert.is_true(#shown() >= 40, what)
+                end
+            end)
+
+            it("has no button without a conversation", function()
+                assert.is_true(window.finder.shown)
+                Addon:CloseTalk()
+                Addon:Refresh()
+                assert.is_false(window.finder.shown)
+            end)
+        end)
+
         it("starts a conversation with a name you type", function()
             client:slash("")
             window.search:SetText(" bo ")

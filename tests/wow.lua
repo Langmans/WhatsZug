@@ -596,6 +596,13 @@ function NewClient(opts)
         ["ui-hud-unitframe-smallcircle-c60"] = { width = 39, height = 39 },
         ["battlenet-clienticon-app"] = { width = 32, height = 32 },
         ["battlenet-clienticon-wow"] = { width = 32, height = 32 },
+        ["common-search-magnifyingglass"] = { width = 20, height = 20 },
+    }
+    -- What is read of a text: without colours, and of a link its name without the brackets.
+    C_StringUtil = {
+        StripHyperlinks = function(text)
+            return (text:gsub("|H.-|h%[?(.-)%]?|h", "%1"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+        end,
     }
     C_Texture = {
         GetAtlasInfo = function(atlas)

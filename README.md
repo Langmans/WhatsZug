@@ -28,6 +28,8 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
   half a second, shows as one.
 - **Out of the chat frame**, if you want. `/r`, `/w` and the sound keep working, and a whisper you send in the
   chat opens here. Messages look as your chat makes them: item links, raid icons, ElvUI's smileys and web links.
+- **Search a conversation** with the magnifying glass; click a line that was found to read what was said around it.
+- **Arrow up in the box** brings back what you sent before, arrow down what you were typing.
 - **Automatic whispers** are left out until you ask for them: *Show 3 automatic*, above the conversation. What
   you did not type yourself is automatic; what comes in is by its text: `[Addon] ...`, a bare *gz*, *thanks for
   the buff*. The list is yours to change.

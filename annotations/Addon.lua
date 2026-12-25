@@ -81,6 +81,7 @@
 
 ---@class AddonBubble
 ---@field frame BackdropTemplate|Frame
+---@field line? AddonLine what it shows, the first of what came together
 ---@field text FontString
 ---@field clock FontString
 
@@ -109,6 +110,11 @@
 ---@field firstNew? AddonLine what the line "New" is above
 ---@field newAt? number how far down that line is
 ---@field toNew? boolean scroll to it, for the conversation was just opened
+---@field finder Button opens the search
+---@field find EditBox the words to look for
+---@field finding? string those words, in small letters
+---@field target? AddonLine the line to scroll to
+---@field targetAt? number how far down it is
 ---@field reading? AddonTalk the conversation for which the time until it is read runs
 ---@field readingCount? number how many were new in it then
 ---@field turn number which of those times is the last
