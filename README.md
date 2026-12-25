@@ -7,6 +7,10 @@
 
 Whispers in a window of their own, a tab per conversation, like a phone's messenger.
 
+> [!NOTE]
+> **Inspiration:** WhatsApp. I wanted my whispers like that in the game: a window of their own, a tab per
+> conversation, and nothing lost in the chat.
+
 ![The window](docs/window.svg)
 
 - **A tab per conversation**, the newest on top, with class icon, the time and how many are new. Above the
