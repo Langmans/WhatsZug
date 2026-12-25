@@ -33,6 +33,7 @@
 ---@field join boolean
 ---@field fontSize number
 ---@field levels boolean
+---@field realNames boolean of Real ID friends
 ---@field elvui boolean
 ---@field minimap LibDBIcon.button.DB
 ---@field window AddonPlace

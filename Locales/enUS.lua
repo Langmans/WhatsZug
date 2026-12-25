@@ -62,6 +62,9 @@ L.JOIN_DESC = "Whispers from somebody within half a second of each other show as
 L.LEVELS = "Level on the class icon"
 L.LEVELS_DESC =
     "In a circle, as on your own unit frame, once the game told it: of friends, guildmates, and who is in the group or in sight. Not while both of you are at the highest level."
+L.REAL_NAMES = "Real names"
+L.REAL_NAMES_DESC =
+    "Of friends you share your real name with (Real ID), in place of their BattleTag. Mind it when you stream or share screenshots."
 L.ELVUI = "ElvUI's look"
 L.ELVUI_DESC = "With ElvUI, after a /reload."
 L.BALLOON = "Balloon"

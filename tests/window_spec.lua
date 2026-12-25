@@ -426,9 +426,14 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             client.bnet = {
                 { bnetAccountID = 7, battleTag = "Cat#1", gameAccountInfo = { characterName = "Hal Oak" } },
                 { bnetAccountID = 8, battleTag = "Dog#1" },
+                { bnetAccountID = 9, battleTag = "Owl#1" },
+                { bnetAccountID = 10, battleTag = "Owl#22" },
             }
             for typed, found in pairs({
                 hal = "Hal Oak",
+                DOG = "bn:Dog#1",
+                ["owl#22"] = "bn:Owl#22",
+                owl = "Owl",
                 bo = "Bo Lee",
                 di = "Di Far",
                 ED = "Ed Oak",
@@ -438,6 +443,24 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
                 Addon:StartTalk(typed)
                 assert.are.equal(found, window.key)
             end
+        end)
+
+        it("shows a Battle.net friend's real name only if you want, and never keeps it", function()
+            client.bnet = {
+                { bnetAccountID = 7, battleTag = "Cat#1", accountName = "|Kq1|k", friendLevel = 2 },
+                { bnetAccountID = 8, battleTag = "Dog#1", accountName = "|Kq2|k", friendLevel = 1 },
+            }
+            client:hear("CHAT_MSG_BN_WHISPER", "yo", "|Kq2|k", { bnet = 8 })
+            client:hear("CHAT_MSG_BN_WHISPER", "yo", "|Kq1|k", { bnet = 7 })
+            Addon:OpenTalk("bn:Cat#1")
+            assert.are.equal("Cat", window.title.text)
+            Addon.db.profile.realNames = true
+            Addon:Refresh()
+            assert.are.equal("|Kq1|k", window.title.text)
+            local names = rows()
+            table.sort(names)
+            assert.are.same({ "Dog", "|Kq1|k" }, names)
+            assert.are.equal("Cat", Addon:Talk("bn:Cat#1").name)
         end)
 
         it("shows the last name in grey", function()

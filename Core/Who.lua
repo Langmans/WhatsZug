@@ -81,8 +81,20 @@ function Addon:Status(key)
     return Place(level), level
 end
 
----Everybody whose name the game or the window knows: who was spoken to, friends and guildmates.
----@param visit fun(name: string)
+---The name of who a conversation is with, for the window. The real name of a Battle.net friend is the game's to show:
+---what it gives is a mark that only its texts turn into the name, and no more than for this session.
+---@param key string
+---@param talk AddonTalk
+---@return string
+function Addon:ShownName(key, talk)
+    local tag = self.db.profile.realNames and self.FriendTag(key)
+    local friend = tag and self.Friend(tag)
+    local isReal = friend and friend.friendLevel == Enum.BattleNetFriendLevel.RealID
+    return friend and isReal and friend.accountName or talk.name
+end
+
+---Everybody the game or the window knows: who was spoken to, friends and guildmates.
+---@param visit fun(name: string, key: string?) the key when that is not the character's
 local function EachKnown(visit)
     for name in pairs(Addon.db.char.talks) do
         visit(name)
@@ -91,6 +103,8 @@ local function EachKnown(visit)
         local info = C_BattleNet.GetFriendAccountInfo(index)
         local game = info and info.gameAccountInfo
         if game and game.characterName then visit(game.characterName) end
+        local tag = info and info.battleTag
+        if tag and tag ~= "" then visit(tag, Addon.FriendKey(tag)) end
     end
     for index = 1, (C_FriendList.GetNumFriends()) do
         local friend = C_FriendList.GetFriendInfoByIndex(index)
@@ -102,19 +116,22 @@ local function EachKnown(visit)
     end
 end
 
----The one known character with this first name; nil when there is none, or more than one.
----@param first string
+---The conversation of the one known character with this first name, or Battle.net friend with this BattleTag, with
+---or without its number; nil when there is none, or more than one.
+---@param typed string
 ---@return string?
-function Addon.WholeName(first)
-    local start = first:lower() .. " "
+function Addon.FindKey(typed)
+    typed = typed:lower()
     ---@type string?
     local found
     local several = false
-    EachKnown(function(name)
-        name = Addon.CharacterKey(name)
-        if name:sub(1, #start):lower() ~= start or name == found then return end
+    EachKnown(function(name, key)
+        key = key or Addon.CharacterKey(name)
+        name = name:lower()
+        local fits = name == typed or name:match("^[^ #-]+") == typed
+        if not fits or key == found then return end
         several = found ~= nil or several
-        found = name
+        found = key
     end)
     return not several and found or nil
 end

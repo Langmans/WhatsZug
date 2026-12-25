@@ -139,6 +139,7 @@ local function GeneralOptions()
         bubbles = Setting({ type = "toggle", name = L.BUBBLES, desc = L.BUBBLES_DESC, order = 7.5 }),
         join = Setting({ type = "toggle", name = L.JOIN, desc = L.JOIN_DESC, order = 7.6 }),
         levels = Setting({ type = "toggle", name = L.LEVELS, desc = L.LEVELS_DESC, order = 7.7 }),
+        realNames = Setting({ type = "toggle", name = L.REAL_NAMES, desc = L.REAL_NAMES_DESC, order = 7.8 }),
         elvui = Setting({ type = "toggle", name = L.ELVUI, desc = L.ELVUI_DESC, order = 8 }),
         balloon = Setting({
             type = "select",

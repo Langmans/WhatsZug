@@ -44,6 +44,7 @@ local function Defaults(automatic)
             join = true,
             fontSize = 12,
             levels = true,
+            realNames = false,
             elvui = true,
             minimap = { hide = false },
             balloon = "new",

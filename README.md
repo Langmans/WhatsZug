@@ -18,7 +18,8 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
   open one: level and place of friends, guildmates and who is in your group, or the character a Battle.net
   friend is on. A friend you added by character stays one conversation, whether Battle.net or the game brings the whisper. Conversations are kept for a month, or as long as you like.
 - **First and last names**, as Forever has them: two people called Bo are two conversations. For somebody the window,
-  your friends list or your guild knows, a first name is enough to start one.
+  your friends list or your guild knows, a first name is enough to start one, and for a Battle.net friend the
+  BattleTag. Real ID friends go by their BattleTag too, unless you switch on their real names.
 - **A line above what is new.** A conversation opens there, and counts as read once its end was in view for three
   seconds, or as long as you set; an answer counts at once.
 - **Bubbles or plain lines**, as you like. Scrolled up, a button brings you back to the newest.

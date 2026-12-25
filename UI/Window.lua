@@ -169,10 +169,11 @@ end
 
 ---A name in its class's colour, the last name in grey.
 ---@param text FontString
+---@param key string
 ---@param talk AddonTalk
-local function SetName(text, talk)
+local function SetName(text, key, talk)
     local color = RAID_CLASS_COLORS[talk.class or ""] --[[@as ColorMixin?]]
-    text:SetText((talk.name:gsub(" (.+)", " |cff8c8c8c%1|r")))
+    text:SetText((Addon:ShownName(key, talk):gsub(" (.+)", " |cff8c8c8c%1|r")))
     if color then
         text:SetTextColor(color.r, color.g, color.b)
     else
@@ -189,7 +190,7 @@ local function DrawList()
         local row, key = Row(index), keys[window.first + index]
         local talk = Addon:Talk(key) --[[@as AddonTalk]]
         row.key = key
-        SetName(row.name, talk)
+        SetName(row.name, key, talk)
         SetIcon(row.icon, row.level, talk)
         row.preview:SetText(Preview(talk))
         row.clock:SetText(talk.last > 0 and date("%H:%M", talk.last) --[[@as string]] or "")
@@ -223,8 +224,9 @@ function Addon:Refresh()
         if talk then
             -- Once read, the line stays until the player leaves.
             if talk.unread > 0 then window.firstNew = FirstNew(talk) end
-            SetName(window.title, talk)
-            local status, level = self:Status(window.key --[[@as string]])
+            local key = window.key --[[@as string]]
+            SetName(window.title, key, talk)
+            local status, level = self:Status(key)
             window.status:SetText(status)
             talk.level = level or talk.level
         end
@@ -332,13 +334,13 @@ local function CatchUp()
     if key and not window.frame:IsShown() then Addon:OpenTalk(key) end
 end
 
----Opens a conversation with somebody by name, written as the game does. A first name will do for who is known.
+---Opens a conversation with somebody by name, written as the game does. A first name or BattleTag will do for who is known.
 ---@param name string
 function Addon:StartTalk(name)
     name = strtrim(name)
     if name == "" then return end
     name = self.CharacterKey(name):lower():gsub("^%l", string.upper):gsub(" %l", string.upper)
-    if not self:Talk(name) then name = self.WholeName(name) or name end
+    if not self:Talk(name) then name = self.FindKey(name) or name end
     self:OpenTalk(name, true)
 end
 
