@@ -117,6 +117,7 @@ local function Row(index)
     local icon = frame:CreateTexture(nil, "ARTWORK")
     icon:SetSize(ICON, ICON)
     icon:SetPoint("LEFT", 5, 0)
+    local level = Skin.Level(frame, icon)
     local clock = Skin.Text(frame, 9)
     clock:SetPoint("TOPRIGHT", -5, -7)
     clock:SetTextColor(0.55, 0.55, 0.55)
@@ -134,6 +135,7 @@ local function Row(index)
         frame = frame,
         back = back,
         icon = icon,
+        level = level,
         name = name,
         clock = clock,
         unread = unread,
@@ -153,12 +155,24 @@ local function Row(index)
     return row
 end
 
----A name in its class's colour.
+---Puts the class icon with the level on it. The level is left out while both are at the top: it says nothing then.
+---@param icon Texture
+---@param level AddonLevel
+---@param talk AddonTalk?
+local function SetIcon(icon, level, talk)
+    Skin.ClassIcon(icon, talk and talk.class)
+    local value = talk and talk.class and Addon.db.profile.levels and talk.level or nil
+    local top = GetMaxPlayerLevel()
+    if value and value >= top and UnitLevel("player") >= top then value = nil end
+    Skin.SetLevel(level, value)
+end
+
+---A name in its class's colour, the last name in grey.
 ---@param text FontString
 ---@param talk AddonTalk
 local function SetName(text, talk)
     local color = RAID_CLASS_COLORS[talk.class or ""] --[[@as ColorMixin?]]
-    text:SetText(talk.name)
+    text:SetText((talk.name:gsub(" (.+)", " |cff8c8c8c%1|r")))
     if color then
         text:SetTextColor(color.r, color.g, color.b)
     else
@@ -176,7 +190,7 @@ local function DrawList()
         local talk = Addon:Talk(key) --[[@as AddonTalk]]
         row.key = key
         SetName(row.name, talk)
-        Skin.ClassIcon(row.icon, talk.class)
+        SetIcon(row.icon, row.level, talk)
         row.preview:SetText(Preview(talk))
         row.clock:SetText(talk.last > 0 and date("%H:%M", talk.last) --[[@as string]] or "")
         row.unread:SetText(talk.unread > 0 and tostring(talk.unread) or "")
@@ -210,9 +224,11 @@ function Addon:Refresh()
             -- Once read, the line stays until the player leaves.
             if talk.unread > 0 then window.firstNew = FirstNew(talk) end
             SetName(window.title, talk)
-            window.status:SetText(self:Status(window.key --[[@as string]]))
+            local status, level = self:Status(window.key --[[@as string]])
+            window.status:SetText(status)
+            talk.level = level or talk.level
         end
-        Skin.ClassIcon(window.icon, talk and talk.class)
+        SetIcon(window.icon, window.level, talk)
         window.title:SetShown(talk ~= nil)
         window.status:SetShown(talk ~= nil)
         window.entry:SetShown(talk ~= nil)
@@ -316,15 +332,14 @@ local function CatchUp()
     if key and not window.frame:IsShown() then Addon:OpenTalk(key) end
 end
 
----Opens a conversation with somebody by name, written as the game does.
+---Opens a conversation with somebody by name, written as the game does. A first name will do for who is known.
 ---@param name string
 function Addon:StartTalk(name)
     name = strtrim(name)
     if name == "" then return end
-    local first, realm = name:match("^([^-]+)%-?(.*)$")
-    name = (first or name):lower():gsub("^%l", string.upper):gsub(" %l", string.upper)
-    if realm and realm ~= "" then name = name .. "-" .. realm:gsub("^%l", string.upper) end
-    self:OpenTalk(Ambiguate(name, "none"), true)
+    name = self.CharacterKey(name):lower():gsub("^%l", string.upper):gsub(" %l", string.upper)
+    if not self:Talk(name) then name = self.WholeName(name) or name end
+    self:OpenTalk(name, true)
 end
 
 ---Sizes the inside after the window.
@@ -421,6 +436,7 @@ local function MakeHeader(frame, left)
     window.icon = frame:CreateTexture(nil, "ARTWORK")
     window.icon:SetSize(ICON, ICON)
     window.icon:SetPoint("TOPLEFT", left, -PAD)
+    window.level = Skin.Level(frame, window.icon)
     window.title = Skin.Text(frame, 14)
     window.title:SetPoint("TOPLEFT", left + ICON + 6, -PAD)
     window.status = Skin.Text(frame, 10)

@@ -106,3 +106,30 @@ function Skin.ClassIcon(texture, class)
     if not class or LibStub("LibElvLook-1.0"):SetClassIcon(texture, class) then return end
     texture:SetAtlas("classicon-" .. class:lower())
 end
+
+-- The circle the player's own unit frame has the level in, at 39 by 39.
+Skin.CIRCLE = "ui-hud-unitframe-smallcircle-c60"
+local CIRCLE_SIZE = 18
+
+---The level over a corner of an icon, in the circle of the player's unit frame.
+---@param frame Frame
+---@param icon Texture
+---@return AddonLevel
+function Skin.Level(frame, icon)
+    local circle = frame:CreateTexture(nil, "OVERLAY")
+    circle:SetAtlas(Skin.CIRCLE)
+    circle:SetSize(CIRCLE_SIZE, CIRCLE_SIZE)
+    circle:SetPoint("CENTER", icon, "BOTTOMLEFT", 3, 3)
+    local text = Skin.Text(frame, 9)
+    text:SetPoint("CENTER", circle, "CENTER", 0, 0)
+    text:SetJustifyH("CENTER")
+    return { circle = circle, text = text }
+end
+
+---@param level AddonLevel
+---@param value number? without one there is no circle
+function Skin.SetLevel(level, value)
+    level.circle:SetShown(value ~= nil)
+    level.text:SetShown(value ~= nil)
+    if value then level.text:SetText(tostring(value)) end
+end

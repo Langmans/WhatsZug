@@ -24,28 +24,67 @@ describe("whispers", function()
     end)
 
     it("make a conversation of what comes in and goes out, once each", function()
-        client:hear("CHAT_MSG_WHISPER", "hi", "Bo-Doomhowl", { guid = "Player-1" })
-        client:hear("CHAT_MSG_WHISPER_INFORM", "hello", "Bo-Doomhowl", { guid = "Player-1" })
-        client:hear("CHAT_MSG_WHISPER", "hey", "Bo-Stitches")
+        client:hear("CHAT_MSG_WHISPER", "hi", "Bo", { guid = "Player-1" })
+        client:hear("CHAT_MSG_WHISPER_INFORM", "hello", "Bo", { guid = "Player-1" })
+        client:hear("CHAT_MSG_WHISPER", "hey", "Bo Stitch")
         assert.are.same({ "in hi", "out hello" }, lines("Bo"))
-        assert.are.same({ "in hey" }, lines("Bo-Stitches"))
+        assert.are.same({ "in hey" }, lines("Bo Stitch"))
         assert.are.equal("MAGE", Addon:Talk("Bo").class)
         assert.are.equal(Addon:Talk("Bo"), Saved().char["Aldo - Doomhowl"].talks.Bo)
     end)
 
+    it("go by first and last name, however the game writes them", function()
+        client:hear("CHAT_MSG_WHISPER", "one", "Bo Lee")
+        client:hear("CHAT_MSG_WHISPER", "two", "Bo Lee-Doomhowl")
+        client:hear("CHAT_MSG_WHISPER_INFORM", "three", "Bo-Lee")
+        client:hear("CHAT_MSG_WHISPER", "another Bo", "Bo Ray")
+        assert.are.same({ "in one", "in two", "out three" }, lines("Bo Lee"))
+        assert.are.same({ "in another Bo" }, lines("Bo Ray"))
+        assert.is_nil(Addon:Talk("Bo Lee").lines[3].automatic)
+        client.guild = { { name = "Ed Oak-Doomhowl", level = 22, zone = "Ironforge", online = true } }
+        assert.are.equal("Level 22, Ironforge", (Addon:Status("Ed Oak")))
+        Addon:Send("Bo Lee", "hello")
+        assert.are.equal("Bo Lee", client.sent[1][1])
+    end)
+
+    it("of friends by character, whom Battle.net brings without a BattleTag, are that character's", function()
+        local function friend(id, name)
+            local game = { isOnline = true, characterName = name, characterLevel = 21, areaName = "Westfall" }
+            game.playerGuid = name == "Bo Lee" and "Player-1" or nil
+            return { bnetAccountID = id, battleTag = "", friendLevel = 3, gameAccountInfo = game }
+        end
+        client.bnet = { friend(7, "Bo Lee"), friend(8, "Cy Ray"), { bnetAccountID = 9, battleTag = "" } }
+        client:hear("CHAT_MSG_BN_WHISPER", "one", "|Kq1|k", { bnet = 7 })
+        client:hear("CHAT_MSG_WHISPER", "two", "Bo Lee", { guid = "Player-1" })
+        client:hear("CHAT_MSG_BN_WHISPER_INFORM", "three", "|Kq1|k", { bnet = 7 })
+        client:hear("CHAT_MSG_BN_WHISPER", "hi", "|Kq2|k", { bnet = 8 })
+        assert.are.same({ "in one", "in two", "out three" }, lines("Bo Lee"))
+        assert.is_nil(Addon:Talk("Bo Lee").lines[3].automatic)
+        assert.are.same({ "in hi" }, lines("Cy Ray"))
+        assert.are.equal("Level 21, Westfall", (Addon:Status("Bo Lee")))
+        assert.are.equal("MAGE", Addon:Talk("Bo Lee").class)
+        assert.are.equal(21, Addon:Talk("Bo Lee").level)
+        Addon:Send("Bo Lee", "hello")
+        assert.are.equal("Bo Lee", client.sent[1][1])
+        client:hear("CHAT_MSG_BN_WHISPER", "who?", "|Kq3|k", { bnet = 9 })
+        client.bnet[1].gameAccountInfo = {}
+        client:hear("CHAT_MSG_BN_WHISPER", "where?", "|Kq1|k", { bnet = 7 })
+        assert.are.same({ "who?", "where?" }, client.chat, "nobody we can name")
+    end)
+
     it("stay out of the chat frame, with the sound and the answer key kept", function()
-        client:hear("CHAT_MSG_WHISPER", "hi", "Bo-Doomhowl")
+        client:hear("CHAT_MSG_WHISPER", "hi", "Bo")
         assert.are.same({}, client.chat)
-        assert.are.equal("Bo-Doomhowl", client.told)
+        assert.are.equal("Bo", client.told)
         assert.are.same({ SOUNDKIT.TELL_MESSAGE }, client.sounds)
         Addon.db.profile.sound = false
-        client:hear("CHAT_MSG_WHISPER", "again", "Bo-Doomhowl")
+        client:hear("CHAT_MSG_WHISPER", "again", "Bo")
         assert.are.equal(1, #client.sounds)
     end)
 
     it("show in the chat frame too if you want, where the game does the rest", function()
         Addon.db.profile.hide = false
-        client:hear("CHAT_MSG_WHISPER", "hi", "Bo-Doomhowl")
+        client:hear("CHAT_MSG_WHISPER", "hi", "Bo")
         assert.are.same({ "hi" }, client.chat)
         assert.is_nil(client.told)
         assert.are.same({}, client.sounds)
@@ -198,7 +237,7 @@ describe("whispers", function()
         it("are what you sent without typing it, whatever it says", function()
             client:hear("CHAT_MSG_WHISPER_INFORM", "Please give Might", "Bo", { addon = true })
             assert.are.same({}, Addon:List())
-            client:hear("CHAT_MSG_WHISPER_INFORM", "[Bo] is a funny name", "Bo-Doomhowl")
+            client:hear("CHAT_MSG_WHISPER_INFORM", "[Bo] is a funny name", "Bo")
             client:hear("CHAT_MSG_WHISPER_INFORM", "and more", "Bo", { addon = true })
             Addon:Send("Bo", "gz")
             client:hear("CHAT_MSG_WHISPER_INFORM", "gz", "Bo", { addon = true })
@@ -295,8 +334,8 @@ describe("whispers", function()
             client.friends.Bo = { connected = true, level = 40, area = "Westfall" }
             client.friends.Di = { connected = false, level = 0, area = "" }
             client.guild = {
-                { name = "Ed-Doomhowl", level = 22, zone = "Ironforge", online = true },
-                { name = "Fi-Doomhowl", level = 23, zone = "Durotar", online = false },
+                { name = "Ed", level = 22, zone = "Ironforge", online = true },
+                { name = "Fi", level = 23, zone = "Durotar", online = false },
             }
             client.units.Cy = 31
             assert.are.equal("Level 40, Westfall", says("Bo"))
@@ -304,7 +343,20 @@ describe("whispers", function()
             assert.are.equal("Level 22, Ironforge", says("Ed"))
             assert.are.equal("Offline", says("Fi"))
             assert.are.equal("Level 31", says("Cy"))
+            client.units.Cy = -1
+            assert.are.equal("", says("Cy"), "too high for the game to say")
             assert.are.equal("", says("Nobody"))
+        end)
+
+        it("the level of a stranger while they are in sight, and what it was later on", function()
+            client.near["Player-1"], client.units.nameplate3 = "nameplate3", 17
+            client:hear("CHAT_MSG_WHISPER", "hi", "Bo Lee", { guid = "Player-1" })
+            assert.are.equal("Level 17", says("Bo Lee"))
+            assert.are.equal(17, Addon:Talk("Bo Lee").level)
+            client.near = {}
+            client:hear("CHAT_MSG_WHISPER", "bye", "Bo Lee", { guid = "Player-1" })
+            assert.are.equal("", says("Bo Lee"))
+            assert.are.equal(17, Addon:Talk("Bo Lee").level)
         end)
 
         it("the character a Battle.net friend is on", function()

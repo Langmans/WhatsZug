@@ -13,9 +13,12 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
 
 ![The window](docs/window.svg)
 
-- **A tab per conversation**, the newest on top, with class icon, the time and how many are new. Above the
+- **A tab per conversation**, the newest on top, with class icon, the time and how many are new. On the icon, in
+  a circle as on your own unit frame, the level, unless you are both at the highest. Above the
   open one: level and place of friends, guildmates and who is in your group, or the character a Battle.net
-  friend is on. Conversations are kept for a month, or as long as you like.
+  friend is on. A friend you added by character stays one conversation, whether Battle.net or the game brings the whisper. Conversations are kept for a month, or as long as you like.
+- **First and last names**, as Forever has them: two people called Bo are two conversations. For somebody the window,
+  your friends list or your guild knows, a first name is enough to start one.
 - **A line above what is new.** A conversation opens there, and counts as read once its end was in view for three
   seconds, or as long as you set; an answer counts at once.
 - **Bubbles or plain lines**, as you like. Scrolled up, a button brings you back to the newest.
@@ -33,7 +36,7 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
 | | |
 |---|---|
 | `/zug` | opens or closes the window |
-| `/zug to <name>` | starts a conversation |
+| `/zug to <name>` | starts a conversation: `/zug to bo lee`, or `/zug to bo` |
 | `/zug options` | the settings |
 
 The minimap button does the same; it is a data broker too, for Titan Panel or ElvUI's datatexts. Right-click a

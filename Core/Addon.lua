@@ -43,6 +43,7 @@ local function Defaults(automatic)
             bubbles = true,
             join = true,
             fontSize = 12,
+            levels = true,
             elvui = true,
             minimap = { hide = false },
             balloon = "new",

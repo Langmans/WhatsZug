@@ -405,13 +405,76 @@ for look, elvui in pairs({ plain = false, ["ElvUI's"] = true }) do
             assert.is_nil(client.focus)
             client:slash("to bo smith")
             assert.are.equal("Bo Smith", window.key)
-            client:slash("to ED-stitches")
-            assert.are.equal("Ed-Stitches", window.key)
-            client:slash("to cy-doomhowl")
+            client:slash("to ED-oak")
+            assert.are.equal("Ed Oak", window.key)
+            client:slash("to cy")
             assert.are.equal("Cy", window.key)
             client:slash("to")
             assert.are.equal("Cy", window.key)
             assert.are.same({ "Cy" }, rows(), "Bo was never spoken to")
+        end)
+
+        it("finds who a first name alone is, if only one can be", function()
+            client:hear("CHAT_MSG_WHISPER", "hi", "Bo Lee")
+            client.friends["Di Far"] = { connected = true, level = 40 }
+            client.guild = {
+                { name = "Ed Oak-Doomhowl", level = 22, online = true },
+                { name = "Fi Moe", level = 22, online = true },
+                { name = "Bo Lee", level = 22, online = true },
+            }
+            client.friends["Fi Ray"] = { connected = true, level = 40 }
+            client.bnet = {
+                { bnetAccountID = 7, battleTag = "Cat#1", gameAccountInfo = { characterName = "Hal Oak" } },
+                { bnetAccountID = 8, battleTag = "Dog#1" },
+            }
+            for typed, found in pairs({
+                hal = "Hal Oak",
+                bo = "Bo Lee",
+                di = "Di Far",
+                ED = "Ed Oak",
+                fi = "Fi",
+                gus = "Gus",
+            }) do
+                Addon:StartTalk(typed)
+                assert.are.equal(found, window.key)
+            end
+        end)
+
+        it("shows the last name in grey", function()
+            client.players["Player-1"] = { class = "MAGE", name = "Bo" }
+            client:hear("CHAT_MSG_WHISPER", "hi", "Bo Lee", { guid = "Player-1" })
+            assert.are.equal("Bo |cff8c8c8cLee|r", window.title.text)
+            assert.are.same({ "Bo |cff8c8c8cLee|r" }, rows())
+        end)
+
+        it("shows the level on the class icon, unless both of you are at the top", function()
+            client.players["Player-1"] = { class = "MAGE", name = "Bo" }
+            client.friends.Bo = { connected = true, level = 40, area = "Westfall" }
+            client:hear("CHAT_MSG_WHISPER", "hi", "Bo", { guid = "Player-1" })
+            local function levels()
+                local list = row("Bo").level
+                assert.are.equal(list.circle.shown, window.level.circle.shown)
+                assert.are.equal(list.text.text, window.level.text.text)
+                return list.circle.shown and list.text.text or nil
+            end
+            assert.are.equal("40", levels())
+            client.friends.Bo.level = 60
+            Addon:Refresh()
+            assert.is_nil(levels())
+            client.level = 59
+            Addon:Refresh()
+            assert.are.equal("60", levels())
+            Addon.db.profile.levels = false
+            Addon:Refresh()
+            assert.is_nil(levels())
+            Addon.db.profile.levels = true
+            Addon:Talk("Bo").class = nil
+            Addon:Refresh()
+            assert.is_nil(levels(), "no icon to put it on")
+            Addon:Forget("Bo")
+            Addon:CloseTalk()
+            Addon:Refresh()
+            assert.is_false(window.level.circle.shown)
         end)
 
         it("shows yours right and theirs left, the time, and a line for each day", function()

@@ -531,9 +531,6 @@ function NewClient(opts)
         table.insert(client.links, link)
     end
     ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."
-    Ambiguate = function(name)
-        return (name:gsub("%-Doomhowl$", ""))
-    end
     local filters = {}
     ChatFrameUtil = {
         AddMessageEventFilter = function(event, filter)
@@ -587,6 +584,20 @@ function NewClient(opts)
     -- client.players: who a GUID is, { class, name }; client.friends, client.guild and client.bnet: by name or
     -- number, what the game knows of them; client.units: the levels of who is in the group.
     client.players, client.friends, client.guild, client.bnet, client.units = {}, {}, {}, {}, {}
+    -- client.near: the unit a GUID is, for who is in the group or in sight; client.level, the player's own.
+    client.near, client.level = {}, 60
+    UnitTokenFromGUID = function(guid)
+        return client.near[guid]
+    end
+    C_Texture = {
+        GetAtlasInfo = function(atlas)
+            return atlas == "ui-hud-unitframe-smallcircle-c60" and { width = 39, height = 39 } or nil
+        end,
+    }
+    Enum = { BattleNetFriendLevel = { BattleTag = 1, RealID = 2, Title = 3 } }
+    GetMaxPlayerLevel = function()
+        return 60
+    end
     GetPlayerInfoByGUID = function(guid)
         local player = client.players[guid]
         if player then return player.class, player.class, "Human", "Human", 2, player.name, "" end
@@ -594,6 +605,19 @@ function NewClient(opts)
     C_FriendList = {
         GetFriendInfo = function(name)
             return client.friends[name]
+        end,
+        GetNumFriends = function()
+            local count = 0
+            for _ in pairs(client.friends) do
+                count = count + 1
+            end
+            return count
+        end,
+        GetFriendInfoByIndex = function(index)
+            for name in pairs(client.friends) do
+                index = index - 1
+                if index == 0 then return { name = name } end
+            end
         end,
     }
     GetNumGuildMembers = function()
@@ -607,7 +631,7 @@ function NewClient(opts)
         return client.units[name] ~= nil
     end
     UnitLevel = function(name)
-        return client.units[name]
+        return name == "player" and client.level or client.units[name]
     end
     BNGetNumFriends = function()
         return #client.bnet

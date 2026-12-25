@@ -32,9 +32,10 @@ local lastSent
 ---Whether the game hides a value from addons.
 ---@param value string|number|boolean|nil
 ---@return boolean
-local function IsSecret(value)
+function Addon.IsSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
 end
+local IsSecret = Addon.IsSecret
 
 ---Whether the player is away (/afk): nothing is read then.
 ---@return boolean
@@ -50,15 +51,29 @@ function Addon.IsBusy()
     return not IsSecret(busy) and busy
 end
 
+---A character's first and last name, which nobody else in the region has: "Bo Lee". The game may put a realm
+---behind it, "Bo Lee-Realm", and takes "Bo-Lee" for the same person.
+---@param name string
+---@return string
+function Addon.CharacterKey(name)
+    return name:match("^%S+ [^-]+") or (name:gsub("%-", " ", 1))
+end
+
 ---The conversation a whisper belongs to; nil for a Battle.net friend the game does not know.
 ---@param sender string
 ---@param bnetID number?
 ---@return string?
 function Addon.KeyOf(sender, bnetID)
     if IsSecret(sender) then return end
-    if not bnetID or bnetID == 0 then return Ambiguate(sender, "none") end
+    if not bnetID or bnetID == 0 then return Addon.CharacterKey(sender) end
     local info = C_BattleNet.GetAccountInfoByID(bnetID)
-    return info and info.battleTag and Addon.FriendKey(info.battleTag) or nil
+    if not info then return end
+    -- A friend by character: Battle.net brings their whispers too, but they are only known by that name.
+    if info.friendLevel == Enum.BattleNetFriendLevel.Title then
+        local name = info.gameAccountInfo.characterName
+        return name and Addon.CharacterKey(name)
+    end
+    return info.battleTag and info.battleTag ~= "" and Addon.FriendKey(info.battleTag) or nil
 end
 
 ---A whisper as the chat would show it, after every other addon's filter: links to click, smileys, raid
@@ -97,10 +112,16 @@ local function Keep(event, ...)
         automatic = Addon.IsAutomatic(text)
     end
     local talk, line = Addon:AddLine(key, whisper.kind, text, shown, automatic)
+    if not guid or guid == "" then
+        -- Battle.net's whispers come without one.
+        local friend = bnetID and C_BattleNet.GetAccountInfoByID(bnetID)
+        guid = friend and friend.gameAccountInfo and friend.gameAccountInfo.playerGuid
+    end
     if guid and guid ~= "" then
         local _, class = GetPlayerInfoByGUID(guid)
-        talk.class = class or talk.class
+        talk.class, talk.guid = class or talk.class, guid
     end
+    talk.level = select(2, Addon:Status(key)) or talk.level
     if not line.automatic then
         local profile = Addon.db.profile
         if sent then

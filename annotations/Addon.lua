@@ -32,6 +32,7 @@
 ---@field bubbles boolean
 ---@field join boolean
 ---@field fontSize number
+---@field levels boolean
 ---@field elvui boolean
 ---@field minimap LibDBIcon.button.DB
 ---@field window AddonPlace
@@ -66,6 +67,8 @@
 ---@class AddonTalk
 ---@field name string
 ---@field class? string WARRIOR
+---@field guid? string
+---@field level? number the last one known
 ---@field last number when the last line that is not automatic came; 0 for none
 ---@field unread number
 ---@field lines AddonLine[]
@@ -80,11 +83,16 @@
 ---@field text FontString
 ---@field clock FontString
 
+---@class AddonLevel
+---@field circle Texture
+---@field text FontString
+
 ---@class AddonRow
 ---@field key string
 ---@field frame Button
 ---@field back Texture
 ---@field icon Texture
+---@field level AddonLevel on the icon
 ---@field name FontString
 ---@field clock FontString
 ---@field unread FontString
@@ -117,6 +125,7 @@
 ---@field list Frame
 ---@field search EditBox
 ---@field icon Texture
+---@field level AddonLevel on the icon
 ---@field title FontString
 ---@field status FontString
 ---@field automatic AddonLabelButton

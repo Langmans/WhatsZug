@@ -31,6 +31,9 @@ function Tests:CallsExist()
     Exists(BNet_GetBNetIDAccount)
     Exists(C_FriendList.GetFriendInfo)
     Exists(C_PartyInfo.InviteUnit)
+    Exists(UnitTokenFromGUID)
+    Exists(GetMaxPlayerLevel)
+    Exists(C_Texture.GetAtlasInfo(Addon.Skin.CIRCLE))
     Exists(MenuUtil.CreateContextMenu)
 end
 
