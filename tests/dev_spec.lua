@@ -71,3 +71,37 @@ describe("the dev screenshots", function()
         assert.is_nil(client.Addon.DevOptions)
     end)
 end)
+
+describe("the dev screenshots of whispers", function()
+    it("are of a conversation, new lines, addons' whispers, a long message and the balloon", function()
+        local client = devClient()
+        local Addon = client.Addon
+        client:hear("CHAT_MSG_WHISPER", "hi", "Bo-Doomhowl")
+        client:advance(5)
+        Addon:Send("Bo", "short")
+        Addon:Send("Bo", ("word "):rep(80))
+        client:advance(3)
+        Addon:MinimizeWindow()
+        client:advance(3)
+        client:hear("CHAT_MSG_WHISPER", "again", "Bo-Doomhowl")
+        client:advance(3)
+        client.inCombat = true
+        client:hear("CHAT_MSG_WHISPER", "and again", "Bo-Doomhowl")
+        client:advance(3)
+        client.inCombat = false
+        Addon:AddLine("Bo", Addon.kinds.sent, "by an addon", nil, true)
+        Addon:OpenTalk("Bo")
+        client:advance(3)
+        for _, kind in ipairs({
+            "a conversation",
+            "the line New",
+            "whispers by addons",
+            "a message in parts",
+            "shrunk to the balloon",
+            "a whisper, the window shut",
+            "a whisper in a fight",
+        }) do
+            assert.is_true(client:printedContains("dev] " .. kind), kind)
+        end
+    end)
+end)
