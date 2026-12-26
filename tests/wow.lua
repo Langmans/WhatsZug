@@ -593,7 +593,7 @@ function NewClient(opts)
         return client.near[guid]
     end
     local atlases = {
-        ["ui-hud-unitframe-smallcircle-c60"] = { width = 39, height = 39 },
+        ["UI-HUD-UnitFrame-SmallCircle"] = { width = 39, height = 39 },
         ["battlenet-clienticon-app"] = { width = 32, height = 32 },
         ["battlenet-clienticon-wow"] = { width = 32, height = 32 },
         ["common-search-magnifyingglass"] = { width = 20, height = 20 },

@@ -123,8 +123,9 @@ function Skin.GameIcon(texture, program, online)
     texture:Show()
 end
 
--- The circle the player's own unit frame has the level in, at 39 by 39.
-Skin.CIRCLE = "ui-hud-unitframe-smallcircle-c60"
+-- The circle the player's own unit frame has the level in, at 39 by 39. The game's files name it with
+-- "-c60" behind it; the client only knows it by the name without.
+Skin.CIRCLE = "UI-HUD-UnitFrame-SmallCircle"
 local CIRCLE_SIZE = 18
 
 ---The level over a corner of an icon, in the circle of the player's unit frame.
