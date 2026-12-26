@@ -13,31 +13,58 @@ local Addon = ns
 local AreEqual, Exists = Unit.AreEqual, Unit.Exists
 local Tests = Unit(Addon.NAME, "PLAYER_LOGIN")
 
+-- A failed check ends its test, and Exists does not say of what. So names are looked up as a list, and
+-- a test compares all that are missing with "" at once.
+
+---Adds the globals the client does not have to the missing ones.
+---@param missing string[]
+---@param names string[] with dots for what is in a table: C_Timer.After
+local function LookUp(missing, names)
+    for _, name in ipairs(names) do
+        local value = _G --[[@as WoWUnitValue]]
+        for key in name:gmatch("[^.]+") do
+            value = (type(value) == "table" and value[key] or nil) --[[@as WoWUnitValue]]
+        end
+        if not value then missing[#missing + 1] = name end
+    end
+end
+
+---Adds the atlases the client does not have to the missing ones.
+---@param missing string[]
+---@param atlases string[]
+local function LookUpAtlases(missing, atlases)
+    for _, atlas in ipairs(atlases) do
+        if not C_Texture.GetAtlasInfo(atlas) then missing[#missing + 1] = atlas end
+    end
+end
+
 function Tests:CallsExist()
-    Exists(C_Timer.After)
-    Exists(C_AddOns.GetAddOnMetadata)
-    Exists(Settings.RegisterAddOnCategory)
-    Exists(Screenshot)
-    Exists(ChatFrameUtil.AddMessageEventFilter)
-    Exists(ChatFrameUtil.ProcessMessageEventFilters)
-    Exists(ChatFrameUtil.SetLastTellTarget)
-    Exists(ChatFrameUtil.SetLastToldTarget)
-    Exists(ChatFrameUtil.InsertLink)
-    Exists(C_ChatInfo.InChatMessagingLockdown)
-    Exists(C_ChatInfo.ReplaceIconAndGroupExpressions)
-    Exists(C_ChatInfo.SendChatMessage)
-    Exists(C_BattleNet.SendWhisper)
-    Exists(C_BattleNet.GetAccountInfoByID)
-    Exists(BNet_GetBNetIDAccount)
-    Exists(C_FriendList.GetFriendInfo)
-    Exists(C_PartyInfo.InviteUnit)
-    Exists(UnitTokenFromGUID)
-    Exists(GetMaxPlayerLevel)
-    Exists(C_Texture.GetAtlasInfo(Addon.Skin.CIRCLE))
-    Exists(C_Texture.GetAtlasInfo(Addon.Skin.FRIEND))
-    Exists(MenuUtil.CreateContextMenu)
-    Exists(C_StringUtil.StripHyperlinks)
-    Exists(C_Texture.GetAtlasInfo("common-search-magnifyingglass"))
+    local missing = {}
+    LookUp(missing, {
+        "C_Timer.After",
+        "C_AddOns.GetAddOnMetadata",
+        "Settings.RegisterAddOnCategory",
+        "Screenshot",
+        "ChatFrameUtil.AddMessageEventFilter",
+        "ChatFrameUtil.ProcessMessageEventFilters",
+        "ChatFrameUtil.SetLastTellTarget",
+        "ChatFrameUtil.SetLastToldTarget",
+        "ChatFrameUtil.InsertLink",
+        "C_ChatInfo.InChatMessagingLockdown",
+        "C_ChatInfo.ReplaceIconAndGroupExpressions",
+        "C_ChatInfo.SendChatMessage",
+        "C_BattleNet.SendWhisper",
+        "C_BattleNet.GetAccountInfoByID",
+        "BNet_GetBNetIDAccount",
+        "C_FriendList.GetFriendInfo",
+        "C_PartyInfo.InviteUnit",
+        "UnitTokenFromGUID",
+        "GetMaxPlayerLevel",
+        "MenuUtil.CreateContextMenu",
+        "C_StringUtil.StripHyperlinks",
+    })
+    LookUpAtlases(missing, { Addon.Skin.CIRCLE, Addon.Skin.FRIEND, "common-search-magnifyingglass" })
+    AreEqual("", table.concat(missing, ", "))
 end
 
 -- A conversation of its own, drawn and thrown away: how the client measures text and lays out rows.
