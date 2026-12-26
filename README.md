@@ -26,14 +26,23 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
 - **Bubbles or plain lines**, as you like. Scrolled up, a button brings you back to the newest.
 - **Long messages** are sent as several whispers, cut at a space and never in a link. What comes in that way, within
   half a second, shows as one.
-- **Out of the chat frame**, if you want. `/r`, `/w` and the sound keep working, and a whisper you send in the
-  chat opens here. Messages look as your chat makes them: item links, raid icons, ElvUI's smileys and web links.
+- **Whispering starts here**: *Whisper* in the menu of a player, and the game's keys to reply (`R`) and to whisper
+  again (`Shift-R`) open the conversation, ready to type. In a fight, and while the game restricts chat, they open
+  the chat as always.
+- **Pin and mute**: right-click a conversation. A pinned one stays on top, and in the list when its messages are
+  gone. A muted one makes no sound, does not open the window and is not counted. While whispers also stay in the chat
+  frame, the game makes its own sound there, for a muted one too.
+- **Out of the chat frame**, if you want. Typing `/r` or `/w` in the chat keeps working, as do a click on a name
+  there, *Send Message* in the friends list and the sound; what you send that way shows here too. Messages look as your chat makes them: item links, raid icons, ElvUI's smileys and web links.
 - **Search a conversation** with the magnifying glass; click a line that was found to read what was said around it.
 - **Arrow up in the box** brings back what you sent before, arrow down what you were typing.
 - **Automatic whispers** are left out until you ask for them: *Show 3 automatic*, above the conversation. What
   you did not type yourself is automatic; what comes in is by its text: `[Addon] ...`, a bare *gz*, *thanks for
   the buff*. The list is yours to change.
 - **A balloon** stays when you close or minimize the window: how many are new, blinking.
+  Beside it a new whisper shows for a few seconds, as long as you set; click it to answer.
+
+  ![A new whisper beside the balloon](docs/preview.svg)
 - **Not in the way**: in a fight or while busy (`/dnd`) the window waits, and while you are away (`/afk`) nothing
   counts as read. It never takes the keyboard by itself.
 
@@ -44,14 +53,14 @@ Whispers in a window of their own, a tab per conversation, like a phone's messen
 | `/zug options` | the settings |
 
 The minimap button does the same; it is a data broker too, for Titan Panel or ElvUI's datatexts. Right-click a
-conversation to invite them or to delete it. With ElvUI the window wears its look.
+conversation to invite them, and to pin, mute or delete it. With ElvUI the window wears its look.
 
 During boss fights and the like the game hides chat from addons. Those whispers go to the chat frame as always,
 and are not kept.
 
 ## Options
 
-![The options of WhatsZug: Keep whispers out of the chat; A whisper opens the window; Keep conversations; Sound for a whisper; Minimap button; Read after; Text size; Bubbles; Join long messages; ElvUI's look; Balloon; Digits in the balloon; and more](docs/options.svg)
+![The options of WhatsZug: Keep whispers out of the chat; A whisper opens the window; Whispering opens the window; Keep conversations; Sound for a whisper; Minimap button; Read after; Text size; Bubbles; Join long messages; ElvUI's look; Balloon; Digits in the balloon; and more](docs/options.svg)
 
 ## Development
 

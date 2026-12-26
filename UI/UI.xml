@@ -5,4 +5,5 @@
     <Script file="Find.lua"/>
     <Script file="Window.lua"/>
     <Script file="Balloon.lua"/>
+    <Script file="Glance.lua"/>
 </Ui>

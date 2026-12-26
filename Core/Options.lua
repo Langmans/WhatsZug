@@ -86,6 +86,13 @@ local function GeneralOptions()
             values = { always = L.OPEN_ALWAYS, peace = L.OPEN_PEACE, never = L.OPEN_NEVER },
             sorting = { "always", "peace", "never" },
         }),
+        takeover = Setting({
+            type = "toggle",
+            name = L.TAKEOVER,
+            desc = L.TAKEOVER_DESC,
+            order = 3.5,
+            width = "double",
+        }),
         keep = Setting({
             type = "select",
             name = L.KEEP,
@@ -159,6 +166,15 @@ local function GeneralOptions()
             step = 1,
         }),
         balloonBlink = Setting({ type = "toggle", name = L.BALLOON_BLINK, order = 8.3 }),
+        glance = Setting({
+            type = "range",
+            name = L.GLANCE,
+            desc = L.GLANCE_DESC,
+            order = 8.4,
+            min = 0,
+            max = 20,
+            step = 1,
+        }),
         showAutomatic = Setting({
             type = "toggle",
             name = L.AUTOMATIC_SHOW,

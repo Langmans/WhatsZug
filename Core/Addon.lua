@@ -27,7 +27,7 @@ end
 -- readDelay: seconds at the end of a conversation before it counts as read.
 -- hide: whispers stay out of the chat frames; open: when a whisper opens the window, "always", "peace" (not in
 -- a fight) or "never"; keep: how long, "session", an Addon.KEEP_DAYS key or "always"; automatic: the patterns of
--- what addons send, a line each; balloon: when it shows, "new" (whispers), "always" or "never".
+-- what addons send, a line each; takeover: whispering starts in the window; glance: seconds, 0 for never; balloon: when it shows, "new" (whispers), "always" or "never".
 ---@param automatic string
 ---@return table
 local function Defaults(automatic)
@@ -35,6 +35,7 @@ local function Defaults(automatic)
         profile = {
             hide = true,
             open = "peace",
+            takeover = true,
             sound = true,
             keep = "month",
             automatic = automatic,
@@ -50,6 +51,7 @@ local function Defaults(automatic)
             balloon = "new",
             balloonDigits = 2,
             balloonBlink = true,
+            glance = 6,
             balloonPlace = { point = "RIGHT", relPoint = "RIGHT", x = -60, y = -120 },
             window = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, width = 560, height = 380 },
         },
@@ -70,7 +72,9 @@ function Addon:OnEnable()
     self:SetupBroker()
     self:SetupWindow()
     self:SetupBalloon()
+    self:SetupGlance()
     self:SetupAutomatic()
     self:SetupChat()
+    self:SetupTakeover()
     self:Refresh()
 end

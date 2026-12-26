@@ -364,6 +364,9 @@ function NewClient(opts)
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
         self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
     end
+    function Region:GetCenter()
+        return unpack(self.center or { 0, 0 })
+    end
     function Region:ClearAllPoints()
         self.points = {}
     end
@@ -549,8 +552,11 @@ function NewClient(opts)
             end
             return false, unpack(args, 1, args.n)
         end,
-        SetLastTellTarget = function(target)
-            client.told = target
+        SetLastTellTarget = function(target, kind)
+            client.told, client.toldKind = target, kind
+        end,
+        GetLastTellTarget = function()
+            return client.told, client.toldKind
         end,
         -- The chat's edit box calls this right before it sends what the player typed.
         SetLastToldTarget = noop,
@@ -597,6 +603,7 @@ function NewClient(opts)
         ["battlenet-clienticon-app"] = { width = 32, height = 32 },
         ["battlenet-clienticon-wow"] = { width = 32, height = 32 },
         ["common-search-magnifyingglass"] = { width = 20, height = 20 },
+        ["friendslist-favorite"] = { width = 16, height = 16 },
     }
     -- What is read of a text: without colours, and of a link its name without the brackets.
     C_StringUtil = {
@@ -665,8 +672,85 @@ function NewClient(opts)
             return true
         end,
     }
+    -- Key bindings. client.bindings: the keys of a command; client:press runs what an addon put over a key,
+    -- else notes it in client.pressed. In a fight the game refuses to change them.
+    client.bindings, client.pressed = { REPLY = { "R" }, REPLY2 = { "SHIFT-R" } }, {}
+    local overrides = {}
+    GetBindingKey = function(command)
+        return unpack(client.bindings[command] or {})
+    end
+    SetOverrideBindingClick = function(owner, _, key, button)
+        assert(not client.inCombat, "key bindings in a fight")
+        overrides[key] = { owner = owner, button = button }
+        client:fire("UPDATE_BINDINGS")
+    end
+    ClearOverrideBindings = function(owner)
+        assert(not client.inCombat, "key bindings in a fight")
+        for key, override in pairs(overrides) do
+            if override.owner == owner then overrides[key] = nil end
+        end
+        client:fire("UPDATE_BINDINGS")
+    end
+    function client:press(key)
+        self:advance(0.1)
+        local override = overrides[key]
+        if not override then
+            table.insert(self.pressed, key)
+            return self
+        end
+        return self:run(_G[override.button], "OnClick", "LeftButton")
+    end
+
+    -- The game's menus of players. client:unitMenu opens one, past what addons change in it; client.menu, its
+    -- entries by text; client.chatOpened: whom the game's own Whisper went to. client.bnetLocation: a player
+    -- location of a Battle.net friend.
+    WHISPER, INSPECT = "Whisper", "Inspect"
+    UnitPopupMenus = { PLAYER = {}, BN_FRIEND = {} }
+    UnitPopupSharedUtil = {
+        GetFullPlayerName = function(context)
+            return context.surname and context.name .. " " .. context.surname or context.name
+        end,
+    }
+    client.chatOpened = {}
+    client.bnetLocation = {
+        IsBattleNetGUID = function()
+            return true
+        end,
+    }
+    local menuChanges = {}
+    Menu = {
+        ModifyMenu = function(tag, change)
+            menuChanges[tag] = change
+        end,
+    }
+    local function element(text, responder, children)
+        return {
+            text = text,
+            responder = responder,
+            SetResponder = function(self, run)
+                self.responder = run
+            end,
+            EnumerateElementDescriptions = function()
+                return ipairs(children or {})
+            end,
+        }
+    end
+    function client:unitMenu(which, context, nested)
+        local whisper = element(WHISPER, function()
+            table.insert(self.chatOpened, tostring(context.name))
+        end)
+        local inspect = element(INSPECT, noop)
+        local root =
+            element(nil, nil, { element(), nested and element("Interact", nil, { whisper }) or whisper, inspect })
+        menuChanges["MENU_UNIT_" .. which](UIParent, root, context)
+        self.menu = { Whisper = whisper.responder, Inspect = inspect.responder }
+    end
+
     -- A context menu opens at once: client.menu, its entries by text.
     MenuUtil = {
+        GetElementText = function(description)
+            return description.text
+        end,
         CreateContextMenu = function(owner, build)
             client.menu = {}
             build(owner, {

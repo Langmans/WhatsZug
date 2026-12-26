@@ -10,6 +10,8 @@ local L, Skin = Addon.L, Addon.Skin
 local PAD, LIST_WIDTH, ROW, BOX = 8, 170, 40, 24
 local HEADER = 36
 local ICON = 26
+-- The marks of a pinned or muted conversation.
+local MARK = 11
 local MIN_WIDTH, MIN_HEIGHT = 420, 260
 -- How far one turn of the wheel goes in a conversation.
 local WHEEL = 40
@@ -96,6 +98,15 @@ local function OpenMenu(row)
                 C_PartyInfo.InviteUnit(key)
             end)
         end
+        local talk = Addon:Talk(key) --[[@as AddonTalk]]
+        menu:CreateButton(talk.pinned and L.UNPIN or L.PIN, function()
+            talk.pinned = not talk.pinned or nil
+            Addon:Refresh()
+        end)
+        menu:CreateButton(talk.muted and L.UNMUTE or L.MUTE, function()
+            talk.muted = not talk.muted or nil
+            Addon:Refresh()
+        end)
         menu:CreateButton(L.DELETE, function()
             Addon:Forget(key)
             if window.key == key then Addon:CloseTalk() end
@@ -130,8 +141,13 @@ local function Row(index)
     unread:SetTextColor(Skin.Accent())
     local preview = Skin.Text(frame, 10)
     preview:SetPoint("BOTTOMLEFT", ICON + 11, 7)
-    preview:SetWidth(LIST_WIDTH - ICON - 11 - 26)
     preview:SetTextColor(0.65, 0.65, 0.65)
+    local pin = frame:CreateTexture(nil, "ARTWORK")
+    pin:SetSize(MARK, MARK)
+    pin:SetAtlas(Skin.PIN)
+    local mute = frame:CreateTexture(nil, "ARTWORK")
+    mute:SetSize(MARK, MARK)
+    mute:SetTexture(Skin.MUTE)
     row = {
         frame = frame,
         back = back,
@@ -141,6 +157,8 @@ local function Row(index)
         clock = clock,
         unread = unread,
         preview = preview,
+        pin = pin,
+        mute = mute,
         key = "",
     }
     ---@param _ Frame
@@ -179,7 +197,7 @@ end
 ---@param text FontString
 ---@param key string
 ---@param talk AddonTalk
-local function SetName(text, key, talk)
+function Addon.SetName(text, key, talk)
     local color = RAID_CLASS_COLORS[talk.class or ""] --[[@as ColorMixin?]]
     text:SetText((Addon:ShownName(key, talk):gsub(" (.+)", " |cff8c8c8c%1|r")))
     if color then
@@ -187,6 +205,23 @@ local function SetName(text, key, talk)
     else
         text:SetTextColor(1, 1, 1)
     end
+end
+
+---Puts the marks left of how many are new, and gives what was said last the room that is left.
+---@param row AddonRow
+---@param talk AddonTalk
+local function SetMarks(row, talk)
+    row.pin:SetShown(talk.pinned == true)
+    row.mute:SetShown(talk.muted == true)
+    local right = 26
+    for _, mark in ipairs({ row.pin, row.mute }) do
+        if mark:IsShown() then
+            mark:ClearAllPoints()
+            mark:SetPoint("BOTTOMRIGHT", -right, 7)
+            right = right + MARK + 1
+        end
+    end
+    row.preview:SetWidth(LIST_WIDTH - ICON - 11 - right)
 end
 
 local function DrawList()
@@ -198,9 +233,10 @@ local function DrawList()
         local row, key = Row(index), keys[window.first + index]
         local talk = Addon:Talk(key) --[[@as AddonTalk]]
         row.key = key
-        SetName(row.name, key, talk)
+        Addon.SetName(row.name, key, talk)
         SetIcon(row.icon, row.level, key, talk)
         row.preview:SetText(Preview(talk))
+        SetMarks(row, talk)
         row.clock:SetText(talk.last > 0 and date("%H:%M", talk.last) --[[@as string]] or "")
         row.unread:SetText(talk.unread > 0 and tostring(talk.unread) or "")
         local r, g, b = Skin.Accent()
@@ -230,7 +266,7 @@ end
 local function DrawWho(talk)
     if talk then
         local key = window.key --[[@as string]]
-        SetName(window.title, key, talk)
+        Addon.SetName(window.title, key, talk)
         local status, level = Addon:Status(key)
         window.status:SetText(status)
         talk.level = level or talk.level
@@ -303,15 +339,12 @@ function Addon:OpenTalk(key, focus)
     if focus then window.entry:SetFocus() end
 end
 
----The newest conversation with something new.
+---The first conversation in the list with something new, that is not muted.
 ---@return string?
 local function FirstUnread()
     for _, key in ipairs(Addon:List()) do
-        if
-            (Addon:Talk(key) --[[@as AddonTalk]]).unread > 0
-        then
-            return key
-        end
+        local talk = Addon:Talk(key) --[[@as AddonTalk]]
+        if talk.unread > 0 and not talk.muted then return key end
     end
 end
 
@@ -580,6 +613,7 @@ function Addon:ApplySettings()
     Place()
     self:ApplyMinimapButton()
     self:PlaceBalloon()
+    self:ApplyReplyKeys()
     self:Refresh()
 end
 
@@ -614,7 +648,10 @@ function Addon:SetupWindow()
     hooksecurefunc(ChatFrameUtil, "InsertLink", function(link)
         if link and window.entry:HasFocus() then window.entry:Insert(link) end
     end)
-    self:RegisterEvent("PLAYER_REGEN_ENABLED", CatchUp)
+    self:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+        self:FreeReplyKeys()
+        CatchUp()
+    end)
     ---@param _ string
     ---@param unit string
     self:RegisterEvent("PLAYER_FLAGS_CHANGED", function(_, unit)

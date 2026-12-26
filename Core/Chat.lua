@@ -127,17 +127,20 @@ local function Keep(event, ...)
         if sent then
             -- Who answers has read it.
             talk.unread = 0
+            Addon.lastTold = key
         else
             if not line.joined then talk.unread = talk.unread + 1 end
             if profile.hide then
                 -- What the chat frame would have done.
                 ChatFrameUtil.SetLastTellTarget(sender, whisper.tell)
-                if profile.sound and not line.joined and not Addon.IsBusy() then PlaySound(SOUNDKIT.TELL_MESSAGE) end
+                local rings = profile.sound and not line.joined and not talk.muted
+                if rings and not Addon.IsBusy() then PlaySound(SOUNDKIT.TELL_MESSAGE) end
             end
         end
-        Addon:Arrived(key, sent)
+        if sent or not talk.muted then Addon:Arrived(key, sent) end
     end
     Addon:Refresh()
+    if not (sent or line.automatic or line.joined or talk.muted) then Addon:ShowGlance(key, line) end
     return true
 end
 
@@ -213,7 +216,11 @@ function Addon:SetupChat()
     heard = nil
     for event in pairs(WHISPERS) do
         ChatFrameUtil.AddMessageEventFilter(event, Filter)
-        self:RegisterEvent(event, Hear)
+        ---@param ... string|number|boolean|nil the event and its payload
+        self:RegisterEvent(event, function(...)
+            Hear(...)
+            self.ReplyKeysSoon()
+        end)
     end
     for event, text in pairs({ CHAT_MSG_AFK = L.AWAY, CHAT_MSG_DND = L.BUSY }) do
         ---@param _ string

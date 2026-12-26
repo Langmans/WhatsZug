@@ -123,6 +123,10 @@ function Skin.GameIcon(texture, program, online)
     texture:Show()
 end
 
+-- What is on a pinned conversation, and on a muted one.
+Skin.PIN = "friendslist-favorite"
+Skin.MUTE = "Interface\\Common\\VoiceChat-Muted"
+
 -- The circle the player's own unit frame has the level in, at 39 by 39. The game's files name it with
 -- "-c60" behind it; the client only knows it by the name without.
 Skin.CIRCLE = "UI-HUD-UnitFrame-SmallCircle"

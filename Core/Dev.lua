@@ -69,6 +69,13 @@ hooksecurefunc(Addon, "Refresh", function()
         Notice(window.key and "a conversation" or "no conversation open")
         if window.newAt then Notice("the line New") end
         if window.automatic:IsShown() then Notice("whispers by addons") end
+        for _, key in ipairs(Addon:List(window.key)) do
+            local talk = Addon:Talk(key) --[[@as AddonTalk]]
+            if talk.pinned or talk.muted then
+                Notice("a pinned or muted conversation")
+                break
+            end
+        end
     elseif Addon:Unread() > 0 then
         Notice(InCombatLockdown() and "a whisper in a fight" or "a whisper, the window shut")
     end
@@ -81,6 +88,12 @@ end)
 hooksecurefunc(Addon, "Send", function(_, __, text)
     if #text <= WHOLE then return end
     Notice("a message in parts")
+    Flush()
+end)
+
+hooksecurefunc(Addon, "ShowGlance", function()
+    if not Addon.glance.frame:IsShown() then return end
+    Notice("the preview beside the balloon")
     Flush()
 end)
 

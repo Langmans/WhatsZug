@@ -83,6 +83,8 @@ function Addon:SetupAutomatic()
     ---@param target string
     ---@param kind string
     hooksecurefunc(ChatFrameUtil, "SetLastToldTarget", function(target, kind)
+        -- Known again once the game says it was sent, unless it hides that.
+        self.lastTold = nil
         local key = self.KeyOf(target, kind == "BN_WHISPER" and BNet_GetBNetIDAccount(target) or nil)
         if key then self.Typed(key) end
     end)

@@ -85,12 +85,17 @@ describe("the dev screenshots of whispers", function()
         client:advance(3)
         client:hear("CHAT_MSG_WHISPER", "again", "Bo")
         client:advance(3)
+        client:hear("CHAT_MSG_WHISPER", "and more", "Bo")
+        client:advance(3)
         client.inCombat = true
         client:hear("CHAT_MSG_WHISPER", "and again", "Bo")
         client:advance(3)
         client.inCombat = false
         Addon:AddLine("Bo", Addon.kinds.sent, "by an addon", nil, true)
         Addon:OpenTalk("Bo")
+        client:advance(3)
+        Addon:Talk("Bo").pinned = true
+        Addon:Refresh()
         client:advance(3)
         for _, kind in ipairs({
             "a conversation",
@@ -100,6 +105,8 @@ describe("the dev screenshots of whispers", function()
             "shrunk to the balloon",
             "a whisper, the window shut",
             "a whisper in a fight",
+            "the preview beside the balloon",
+            "a pinned or muted conversation",
         }) do
             assert.is_true(client:printedContains("dev] " .. kind), kind)
         end

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 70" width="300" height="70" font-family="Arial, sans-serif">
+<rect x="4" y="8" width="220" height="54" fill="#101010" stroke="#000"/>
+<text x="12" y="27" font-size="12" fill="#3fc7eb">Bosmuts <tspan fill="#8c8c8c">Veldhart</tspan></text>
+<text x="12" y="42" font-size="11" fill="#fff">see you at the stone, bring the potions</text>
+<text x="12" y="55" font-size="11" fill="#fff">and a warlock</text>
+<g transform="translate(230,12)"><path d="M23 4a19 19 0 1 1-8 36L3 46l5-13A19 19 0 0 1 23 4z" fill="#25c160" stroke="#083c20" stroke-width="2"/><text x="23" y="28" font-size="14" fill="#fff" text-anchor="middle">1</text></g>
+</svg>

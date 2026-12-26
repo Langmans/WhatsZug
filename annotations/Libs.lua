@@ -8,6 +8,17 @@
 ---@type DLAPI?
 DLAPI = nil
 
+---Where a player is known from, as far as the addon reads it.
+---@class UnitPopupPlace
+---@field IsBattleNetGUID fun(self: UnitPopupPlace): boolean
+
+---Who a player's menu is about, as far as the addon reads it.
+---@class UnitPopupContextData
+---@field name? string
+---@field bnetIDAccount? number
+---@field playerLocation? UnitPopupPlace
+---@field accountInfo? BNetAccountInfo
+
 ---What ElvUI's Toolkit puts on every frame.
 ---@class ElvUIFrame: Frame
 ---@field SetTemplate fun(self: ElvUIFrame, template: string)

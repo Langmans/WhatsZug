@@ -50,6 +50,15 @@ function Tests:CallsExist()
         "ChatFrameUtil.SetLastTellTarget",
         "ChatFrameUtil.SetLastToldTarget",
         "ChatFrameUtil.InsertLink",
+        "ChatFrameUtil.GetLastTellTarget",
+        "GetBindingKey",
+        "SetOverrideBindingClick",
+        "ClearOverrideBindings",
+        "Menu.ModifyMenu",
+        "MenuUtil.GetElementText",
+        "UnitPopupMenus.PLAYER",
+        "UnitPopupSharedUtil.GetFullPlayerName",
+        "WHISPER",
         "C_ChatInfo.InChatMessagingLockdown",
         "C_ChatInfo.ReplaceIconAndGroupExpressions",
         "C_ChatInfo.SendChatMessage",
@@ -63,7 +72,7 @@ function Tests:CallsExist()
         "MenuUtil.CreateContextMenu",
         "C_StringUtil.StripHyperlinks",
     })
-    LookUpAtlases(missing, { Addon.Skin.CIRCLE, Addon.Skin.FRIEND, "common-search-magnifyingglass" })
+    LookUpAtlases(missing, { Addon.Skin.CIRCLE, Addon.Skin.FRIEND, Addon.Skin.PIN, "common-search-magnifyingglass" })
     AreEqual("", table.concat(missing, ", "))
 end
 

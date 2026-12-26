@@ -11,6 +11,8 @@
 ---@field Skin AddonSkin
 ---@field window AddonWindow
 ---@field balloon AddonBalloon
+---@field glance AddonGlance
+---@field lastTold? string the conversation the player whispered in last
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
 
 ---A setting's value.
@@ -24,6 +26,7 @@
 ---@class AddonProfile
 ---@field hide boolean
 ---@field open "always"|"peace"|"never"
+---@field takeover boolean whispering starts in the window
 ---@field sound boolean
 ---@field keep "session"|"week"|"month"|"year"|"always"
 ---@field automatic string
@@ -40,6 +43,7 @@
 ---@field balloon "new"|"always"|"never"
 ---@field balloonDigits number
 ---@field balloonBlink boolean
+---@field glance number seconds, 0 for never
 ---@field balloonPlace AddonSpot
 
 ---@class AddonSpot
@@ -52,6 +56,13 @@
 ---@field frame Button
 ---@field count FontString
 ---@field blink AnimationGroup
+
+---@class AddonGlance the preview beside the balloon
+---@field frame Button
+---@field name FontString
+---@field text FontString
+---@field key string whose whisper it shows
+---@field turn number which time it is shown
 
 ---@class AddonPlace: AddonSpot
 ---@field width number
@@ -72,6 +83,8 @@
 ---@field level? number the last one known
 ---@field last number when the last line that is not automatic came; 0 for none
 ---@field unread number
+---@field pinned? boolean on top of the list
+---@field muted? boolean no sound, no window, not counted
 ---@field lines AddonLine[]
 
 ---@class AddonColor
@@ -99,6 +112,8 @@
 ---@field clock FontString
 ---@field unread FontString
 ---@field preview FontString
+---@field pin Texture
+---@field mute Texture
 
 ---@class AddonLabelButton: Button
 ---@field label FontString

@@ -38,6 +38,7 @@ function Addon:UpdateBalloon()
     local shown = Wanted(unread)
     balloon.count:SetText(Count(unread))
     balloon.frame:SetShown(shown)
+    if not shown then self:HideGlance() end
     local blinks = shown and unread > 0 and self.db.profile.balloonBlink and not self.IsBusy()
     -- Playing it again would start the blink over with each whisper.
     if blinks and not balloon.blink:IsPlaying() then

@@ -109,19 +109,20 @@ local list = {}
 ---@return boolean
 local function Newer(key, other)
     local one, two = Store(key)[key], Store(other)[other]
+    if (one.pinned or false) ~= (two.pinned or false) then return one.pinned == true end
     if one.last ~= two.last then return one.last > two.last end
     return key < other
 end
 
----The conversations to show, the newest first: those with something to see, and the open one. The table is
----the same each time.
+---The conversations to show, the pinned first and then the newest: those with something to see, and the open one.
+---The table is the same each time.
 ---@param open string? the open one
 ---@return string[]
 function Addon:List(open)
     wipe(list)
     for _, store in ipairs({ self.db.char.talks, self.db.global.friends }) do
         for key, talk in pairs(store) do
-            local any = talk.last > 0 or self.db.profile.showAutomatic and #talk.lines > 0
+            local any = talk.pinned or talk.last > 0 or self.db.profile.showAutomatic and #talk.lines > 0
             if any or key == open then list[#list + 1] = key end
         end
     end
@@ -129,12 +130,13 @@ function Addon:List(open)
     return list
 end
 
----How many whispers wait to be read.
+---How many whispers wait to be read, without those in muted conversations.
 ---@return number
 function Addon:Unread()
     local count = 0
     for _, key in ipairs(self:List()) do
-        count = count + (self:Talk(key) --[[@as AddonTalk]]).unread
+        local talk = self:Talk(key) --[[@as AddonTalk]]
+        if not talk.muted then count = count + talk.unread end
     end
     return count
 end
@@ -149,16 +151,21 @@ function Addon:ForgetAll()
     wipe(self.db.global.friends)
 end
 
----Throws away the lines that are older than the player wants to keep, and conversations without any left.
-function Addon:Prune()
+---Throws away the lines that are older than the player wants to keep, and conversations without any left. One
+---that is pinned or muted stays so, empty.
+---@param oldest number? when the oldest line to keep came, in place of what the player wants
+function Addon:Prune(oldest)
     local days = self.KEEP_DAYS[self.db.profile.keep]
-    local oldest = days and time() - days * DAY or 0
+    oldest = oldest or days and time() - days * DAY or 0
     for _, store in ipairs({ self.db.char.talks, self.db.global.friends }) do
         for key, talk in pairs(store) do
             while talk.lines[1] and talk.lines[1].at < oldest do
                 table.remove(talk.lines, 1)
             end
-            if #talk.lines == 0 then store[key] = nil end
+            if #talk.lines == 0 then
+                talk.last, talk.unread = 0, 0
+                if not talk.pinned and not talk.muted then store[key] = nil end
+            end
         end
     end
 end
@@ -168,6 +175,6 @@ function Addon:SetupTalks()
     self:Prune()
     -- Before AceDB takes the defaults, such as empty tables, out of the saved data.
     self.db.RegisterCallback(self, "OnDatabaseShutdown", function()
-        if self.db.profile.keep == "session" then self:ForgetAll() end
+        if self.db.profile.keep == "session" then self:Prune(math.huge) end
     end)
 end
