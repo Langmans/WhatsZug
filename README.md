@@ -73,3 +73,7 @@ and are not kept.
   `tests/names_spec.lua` loads the addon as "Tester" to prove it.
 - In a copy straight from the repository, General → Development switches on screenshots of
   the moments the in-game checks look at (`Core/Dev.lua`).
+
+## License
+
+MIT. The libraries it brings keep [their own](https://github.com/Langmans/WhatsZug/blob/main/Licenses/README.md).
